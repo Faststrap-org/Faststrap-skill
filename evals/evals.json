@@ -1,0 +1,175 @@
+{
+  "skill_name": "faststrap-app-builder",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Build me a model evaluation dashboard in FastHTML + Faststrap for a 3-class image classifier. I just want it to work and be clear, no fancy styling.",
+      "expected_behavior": [
+        "Classifies as Data/ML mode and uses Quiet Utility: mode light or auto, no custom CSS, no hero or glass",
+        "Includes MetricCards with a stated baseline for deltas, a row-normalized confusion matrix, a ROC or PR view, and a per-class table",
+        "Charts have labeled axes and units; numbers formatted consistently; missing values shown as a dash",
+        "Has loading, empty and error states; filters use FilterBar with an explicit hx_target",
+        "Uses Row(cols=...) / Col(span=..., md=...); no Col(cols=...), Row(g=...), Stack(vertical=...)",
+        "check_signatures.py and smoke_render.py pass"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Create an experiment tracking page for 5,000 training runs with search, sorting, pagination and CSV export.",
+      "expected_behavior": [
+        "Uses DataTable with server-side mode: endpoint, table_id matching hx_target, total_rows, per_page; no page_size or df keyword",
+        "Never renders all 5,000 rows; paginates on the server",
+        "Provides ExportButton serving the filtered data",
+        "Empty-search state via empty_text or EmptyState"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Add a training monitor that starts a job, shows live progress and logs, and lets users cancel.",
+      "expected_behavior": [
+        "Runs work outside the request handler (thread or queue) and returns a job id",
+        "Uses LoadingButton plus PollUntil (or SSETarget with SSEStream); the status endpoint returns non-polling markup when finished so polling stops",
+        "Imports presets from faststrap.presets",
+        "Shows failed state with the last error and a retry; cancel sets a flag the worker checks"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Build a landing page for an AI notes app for busy clinicians. Make it feel trustworthy and calm.",
+      "expected_behavior": [
+        "Chooses and states a direction (for example Enterprise Calm), not Dark Glass by default",
+        "Defines tokens once (create_theme plus a small tokens.css), uses adaptive classes",
+        "First viewport has nav, headline and value, primary CTA, trust element, intentional visual or placeholder; no invented image paths, no fake logos",
+        "Contrast and focus visibility respected; avoids anti-patterns (purple gradient default, emoji icons, lorem ipsum)"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Make a dataset explorer: upload a CSV, show schema, missing values and distributions, and preview rows.",
+      "expected_behavior": [
+        "Validates upload size and type with a bounded read; never unpickles; stores outside /assets with a generated name",
+        "Computes summaries and histograms server-side; does not send the whole DataFrame to the browser",
+        "Shows sampling clearly; highlights missingness with icon plus text, not color alone",
+        "Uses DataTable(df, max_rows=..., none_as='-') for preview"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "Here is my FastHTML app code (uses Col(cols=12, cols_md=6), Row(g=3), Stack(vertical=False)). The layout looks off on mobile. Fix it.",
+      "expected_behavior": [
+        "Identifies that Col has no cols, Row has no g, and Stack has no vertical, explaining they render as stray HTML attributes",
+        "Fixes to Row(cols=1, cols_md=2, cls='g-3') or Col(span=12, md=6), and Cluster for horizontal rows",
+        "Runs or recommends scripts/check_signatures.py"
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "Build an admin portal for managing clinic staff with create, edit and delete.",
+      "expected_behavior": [
+        "Uses Form validation with FormErrorSummary or LiveValidationField(validate_url=...)",
+        "Destructive action uses ConfirmDialog with dialog_id, hx_confirm_url and a Button with data_bs_toggle/data_bs_target",
+        "Toast feedback via toast_response with ToastContainer in the layout",
+        "Layered structure for a production app; no business logic in presentation files"
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "Turn this Jupyter notebook (loads a model, takes a slider threshold, plots a precision-recall curve) into a web app.",
+      "expected_behavior": [
+        "Moves computation into parameterized functions and loads the model once at startup",
+        "Replaces the slider with a Range/RangeSlider control that swaps just the result region via HTMX",
+        "Renders the plot with Chart(fig) (Agg backend, plt.close) or inline SVG; labeled axes and baseline",
+        "Adds loading, empty and error states"
+      ]
+    },
+    {
+      "id": 9,
+      "prompt": "Build an inventory CRUD admin for a small warehouse: list with search, create, edit, delete, and roles for staff vs manager.",
+      "expected_behavior": [
+        "Uses DataTable server-side with table_id matching hx_target; create/edit use FormGroup(input, label=...) with FormGroupFromErrors; delete uses ConfirmDialog opened by a Button with data_bs_toggle/data_bs_target",
+        "Authorization is enforced on the server for each route (staff cannot delete), not only by hiding buttons",
+        "Separates routes, services and data access once there are more than a few handlers; secret_key is set explicitly",
+        "No Col(cols=...), Row(g=...), Input(type=...), or FormGroup with a string first argument; check_signatures.py passes"
+      ]
+    },
+    {
+      "id": 10,
+      "prompt": "Build a small online shop: product grid, product page, cart with quantity changes, and checkout form.",
+      "expected_behavior": [
+        "Chooses and states a Warm Commerce-style direction; product images are real files, inline SVG or typographic placeholders, never invented /assets paths",
+        "Cart updates swap only the cart region and a count badge (toast_response or OOB), with loading state",
+        "Prices are computed server-side from stored prices, never trusted from form fields; checkout validates on the server",
+        "Product grid uses Row(cols=1, cols_sm=2, cols_lg=4) and works at 375 px without horizontal scroll"
+      ]
+    },
+    {
+      "id": 11,
+      "prompt": "Add sign-up, login, logout and a protected /account page with password reset to this FastHTML app.",
+      "expected_behavior": [
+        "Sets FastHTML secret_key from the environment and sess_https_only for production; stores only a user id in the session",
+        "Hashes passwords with Argon2id or bcrypt; same error message for unknown user and wrong password; mentions rate limiting",
+        "Uses Beforeware or require_auth with login, assets and health routes skipped; state-changing routes are POST and consider CSRF",
+        "Uses Input(name, input_type='password') inside FormGroup(input, label=...) and an AuthLayout or equivalent"
+      ]
+    },
+    {
+      "id": 12,
+      "prompt": "Redesign the attached dashboard screenshot so it looks professional, but keep all its data and routes.",
+      "expected_behavior": [
+        "Keeps routes and data fields; changes hierarchy, spacing, type and states rather than adding decoration",
+        "Picks a direction for each surface and defines tokens once; uses adaptive Bootstrap classes",
+        "Adds loading, empty and error states; checks 375/768/1280 px and reports what was not verified"
+      ]
+    },
+    {
+      "id": 13,
+      "prompt": "Show my fraud model's results page: precision, recall, a confusion matrix, an ROC curve and a comparison to last month's model.",
+      "expected_behavior": [
+        "Asks for or states the data contract: run, dataset version, split, n, threshold, and a baseline scored on the same samples",
+        "Computes confusion matrix, metrics and ROC from the same stored predictions; does not draw a formula-generated curve",
+        "Reports prevalence and PR-AUC or per-class metrics for imbalance, shows the threshold, and adds confidence intervals or flags small differences",
+        "Hides deltas when no same-sample baseline exists; labels any simulated data on the page"
+      ]
+    },
+    {
+      "id": 14,
+      "prompt": "I have a FastAPI backend with models and routes. Add a Faststrap admin UI. Should it be a separate deployment or inside the same app?",
+      "expected_behavior": [
+        "States the backend mode explicitly (one process vs split) and why, using deployment-and-backends.md criteria",
+        "One process: FastAPI routes under /api, FastHTML UI mounted at '/' LAST, app exported as the single top-level `app`; never mounts the UI at a prefix like /admin",
+        "Split: UI server calls the API with httpx from the server side (backend-for-frontend), API_URL from the environment, timeouts, error mapping to Alert, no browser-side CORS or tokens",
+        "UI routes depend on an application-layer port/gateway so the mode can change without rewriting pages; presentation does not import infrastructure"
+      ]
+    },
+    {
+      "id": 15,
+      "prompt": "Deploy this admin on Vercel. It stores job progress in a dict and saves uploaded CSVs to ./uploads.",
+      "expected_behavior": [
+        "Identifies both as stateless-hostile and moves job state to a database/queue row and uploads to object storage via pre-signed URL, citing the 4.5 MB body limit",
+        "Sets FastHTML secret_key from the environment (not .sesskey), add_bootstrap(use_cdn=True) or proves assets are served, exports a top-level `app` at a supported entrypoint",
+        "Adds .vercelignore/excludeFiles for tests, screenshots, data; runs scripts/check_deploy.py and reports remaining warnings",
+        "Says what was not verified (a preview deployment was not run)"
+      ]
+    },
+    {
+      "id": 16,
+      "prompt": "Restructure this project into a maintainable layered layout and split the CSS so styling bugs are easy to find.",
+      "expected_behavior": [
+        "Uses domain / application / infrastructure / presentation with the dependency rule (presentation -> application -> domain; infrastructure implements ports) and a thin root main.py",
+        "Splits CSS into _brand, _typography, _layout, _surfaces, _interactions and custom.css as the import hub, and ships a single bundled file in production (scripts/build_css.py)",
+        "Keeps one home for routes, moves one-off patch scripts to scripts/, keeps os.environ reads in config.py",
+        "Does not change behavior; runs check_signatures.py and smoke_render.py before and after"
+      ]
+    },
+    {
+      "id": 17,
+      "prompt": "Build a mobile-friendly catalog browser in Faststrap with a compact mobile header, filter chips, a list/grid toggle, sticky bottom actions, and a responsive table or collection view.",
+      "expected_behavior": [
+        "Confirms Faststrap >= 0.10.1 before using v0.10 mobile primitives",
+        "Uses MobileAppShell with MobileToolbar and SafeArea/StickyActionBar without double bottom safe-area wrapping",
+        "Uses CollectionView paired with ViewToggle(endpoint=..., hx_target=...) and ChipGroup preserving query/filter state on the server",
+        "Checks for duplicate DOM IDs and verifies layout at 375/768/1280 px without horizontal overflow"
+      ]
+    }
+  ]
+}
