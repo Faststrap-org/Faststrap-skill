@@ -1,6 +1,6 @@
-# Optional integrations (verified against Faststrap 0.10.1)
+# Optional integrations (verified against Faststrap 0.10.2+)
 
-The installed package ships exactly two integrations: **Chart.js** and **GSAP**. There is no Markdown or map integration. KaTeX (`Math`) and Mermaid (`Mermaid`) are ordinary components, not integrations. Signatures are generated into the last section of `component-api.md`; this file says how to use them. After a Faststrap upgrade run `python scripts/dump_signatures.py > references/component-api.md` and re-check this file.
+The installed package ships three opt-in CDN-first integrations: **Chart.js**, **GSAP**, and **Three.js** (`@experimental`). KaTeX (`Math`), Mermaid (`Mermaid`), `Markdown`, and `MapView` are ordinary components, not integrations. Signatures are generated into the last section of `component-api.md`; this file says how to use them. After a Faststrap upgrade run `python scripts/dump_signatures.py > references/component-api.md` and re-check this file.
 
 All integrations load scripts from a CDN at runtime (jsDelivr by default). Offline or air-gapped deployments need `cdn_url=` pointing at your own copy under `assets/`. Say this in your delivery notes.
 
@@ -40,6 +40,16 @@ GsapReveal(Card(...), preset="fade-up", delay=0.1, stagger=0.08)
 ```
 
 Presets: `fade, fade-down, fade-up, pop, scale, slide-left, slide-right`. It renders a `<div data-fs-gsap="...">`. The bundled init script checks `prefers-reduced-motion`; keep it enabled (`include_init=True`). Use motion for entrance and state change, not for data regions that refresh.
+
+## Three.js (`@experimental`)
+
+```python
+from faststrap.integrations import SceneCamera, SceneObject, SimulationScene, SimulationSpec, ThreeCanvas, add_three
+
+add_three(app)  # once; ESM importmap + FaststrapThree module
+```
+
+Use `ThreeCanvas(scene_id, scene_config=spec)` or `SimulationScene(...)`. Store scene config via `SimulationSpec` / `SceneObject` / `SceneCamera` / `SceneLight`, and use `data_fs_three_target` + `data_fs_three_param` on inputs for live client-side updates. When swapping a 3D scene via HTMX, give each swapped specimen a distinct `scene_id`.
 
 ## What is not an integration
 

@@ -18,7 +18,7 @@ mount_assets(app, "assets")       # app files live in ./assets and serve from /a
 
 `/static` is reserved for framework files. App CSS, images and uploads go under `assets/`.
 
-**API baseline: Faststrap 0.10.1** (source tag `v0.10.1`; `python-fasthtml>=0.14.13`). Integrations shipped: Chart.js and GSAP only. The 0.10 line added mobile primitives (`MobileAppShell`, `SafeArea`, `MobileToolbar`, `StickyActionBar`, `ListView`, `CollectionView`, `DataTable(mobile_mode=...)`, `Chip`/`ChipGroup`, `Snackbar`, `SegmentedControl`). A project may pin an older version — confirm with `pip show faststrap` before using them. See `references/api-baseline.md`.
+**API baseline: Faststrap 0.10.2+** (source tag `v0.10.2` / `main`; `python-fasthtml>=0.14.13`). Integrations shipped: Chart.js, GSAP, and Three.js (`faststrap.integrations.three`, `@experimental`). The 0.10+ line added mobile primitives (`MobileAppShell`, `SafeArea`, `MobileToolbar`, `StickyActionBar`, `ListView`, `CollectionView`, `DataTable(mobile_mode=...)`, `Chip`/`ChipGroup`, `Snackbar`, `SegmentedControl`, `MobileFilterSheet`, `TouchTarget`, `ResponsiveVisibility`), ML/Agent UI (`ConfusionMatrix`, `LogViewer`, `MessageThread`, `ToolCallCard`, `AgentTrace`, `ReasoningTimeline`, `EvalResultCard`), Offline PWA (`OfflineBanner`, `SyncQueueBadge`, `SyncStatusIndicator`, `PendingChangesList`), app-shell/doc helpers (`Sidebar`, `PdfViewer`, `ResourceList`, `CopyButton`, `DiffViewer`, `BulkActionBar`), and `faststrap.agents` (`@agent_action`, `mount_agent_manifest`). A project may pin an older version — confirm with `pip show faststrap` before using them. See `references/api-baseline.md`.
 
 ## Decision Framework (do this before writing code)
 
@@ -57,7 +57,7 @@ Do **not** force marketing polish on data/ML users. Their quality comes from sca
 9. **Never invent local assets.** No `/assets/img/x.jpg` unless the file exists or you create it. Prefer CSS placeholders, inline SVG, or typography-led cards.
 10. **Theme-aware colors.** Prefer Bootstrap adaptive classes (`text-body`, `text-body-secondary`, `bg-body-tertiary`, `border`) so light and dark both work. Hard-coded `text-white` / `bg-dark` only inside a deliberately dark direction.
 11. **State lives outside the process by default.** Set `secret_key` from the environment (never rely on the generated `.sesskey` file), keep jobs, uploads and caches out of module globals and local disk, and mount a FastHTML UI inside FastAPI at `/` (last), never at a prefix. Run `scripts/check_deploy.py`. See `references/deployment-and-backends.md`.
-12. **Check the installed version.** Run `pip show faststrap` and, for any unfamiliar API, `python scripts/dump_signatures.py`. Do not assume a component exists because online docs mention it. Roadmap items (`LiveChart`, `ROCCurve`, `ConfusionMatrix`) are not shipped — compose them (see ML archetypes).
+12. **Check the installed version.** Run `pip show faststrap` and, for any unfamiliar API, `python scripts/dump_signatures.py`. Do not assume a component exists because online docs mention it. Roadmap items not yet shipped (e.g. `LiveChart`, `ROCCurve`) must be composed (see ML archetypes), whereas `ConfusionMatrix` and `LogViewer` are shipped in `0.10.2+`.
 
 ## Style Direction
 

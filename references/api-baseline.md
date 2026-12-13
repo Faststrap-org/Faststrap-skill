@@ -1,6 +1,6 @@
 # Faststrap API baseline and source of truth
 
-This skill's checked API baseline is **Faststrap 0.10.1**, release tag `v0.10.1`.
+This skill's checked API baseline is **Faststrap 0.10.2+** (starting from release tag `v0.10.2` through current `main`).
 The baseline is deliberately versioned: an installed project may use an older or newer release.
 Always inspect the project's installed package before using APIs introduced after its pinned version.
 

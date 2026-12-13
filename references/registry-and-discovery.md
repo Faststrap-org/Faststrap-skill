@@ -50,12 +50,14 @@ Components are annotated `@stable`, `@beta` or `@experimental`.
 
 ## Categories (high level)
 
-- **forms** — Button family, Input, Select, Checkbox, Radio, Switch, FileInput, Form/FormBuilder/FormWizard, OTP, FilterBar, LiveValidation, etc.
-- **display** — Card variants, DataTable, Chart, Metric/KPI/Trend/Stat cards, Avatar, Timeline, Stepper, Markdown, Mermaid, JsonViewer, CodeBlock, MapView, CollectionView, etc.
-- **feedback** — Alert, Modal, Drawer, Toast family, loaders, Progress, Tooltip/Popover, Snackbar, NotificationCenter, EmptyState, ConfirmDialog.
-- **navigation** — Navbar variants (Glass/Sidebar), Tabs, Accordion, Dropdown, Breadcrumb, Pagination, CommandPalette, BottomNav, SearchBar, ProfileDropdown.
-- **layout** — Container/Row/Col, Stack/Cluster/Center, MobileAppShell, SafeArea, MobileToolbar, StickyActionBar, Hero, PageHeader, DashboardGrid, SplitPane, etc.
-- **patterns** — FeatureGrid, Pricing, Testimonials, FooterModern, NavbarModern.
+Currently **203 registered components**:
+
+- **forms (38)** — Button family, `CopyButton`, Input, Select, Checkbox, Radio, Switch, FileInput, Form/FormBuilder/FormWizard, OTP, FilterBar, LiveValidation, etc.
+- **display (65)** — Card variants, DataTable, Chart, Metric/KPI/Trend/Stat cards, Avatar, Timeline, Stepper, Markdown, Mermaid, JsonViewer, CodeBlock, MapView, CollectionView, `ResourceList`, `PdfViewer`, `DiffViewer`, `ConfusionMatrix`, `LogViewer`, `MessageThread`, `AgentTrace`, `ToolCallCard`, `ReasoningTimeline`, `EvalResultCard`, etc.
+- **feedback (41)** — Alert, Modal, Drawer, Toast family, loaders, Progress, Tooltip/Popover, Snackbar, NotificationCenter, EmptyState, ConfirmDialog, `BulkActionBar`, `OfflineBanner`, `SyncStatusIndicator`, `SyncQueueBadge`, `PendingChangesList`.
+- **navigation (27)** — Navbar variants (Glass/Sidebar), `Sidebar`, `MobileFilterSheet`, Tabs, Accordion, Dropdown, Breadcrumb, Pagination, CommandPalette, BottomNav, SearchBar, ProfileDropdown.
+- **layout (24)** — Container/Row/Col, Stack/Cluster/Center, MobileAppShell, SafeArea, MobileToolbar, StickyActionBar, `TouchTarget`, `ResponsiveVisibility`, Hero, PageHeader, DashboardGrid, SplitPane, etc.
+- **patterns (8)** — FeatureGrid, Pricing, Testimonials, FooterModern, NavbarModern.
 
 ## Agent workflow recommendation
 
