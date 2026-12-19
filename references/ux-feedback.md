@@ -6,9 +6,11 @@ Use this reference whenever a Faststrap action can fail, succeed, or take notice
 
 ## Core Rule
 
-> **Every user action that mutates state must give feedback: loading, success, or error.**
+> **Every state-changing action needs an understandable outcome.** Show loading when waiting is perceptible or the user could repeat the action; communicate success or failure in a way appropriate to the consequence and interaction.
 
-If the user clicks something and nothing visibly happens, the app feels broken. Faststrap provides the primitives; the skill requires you to use them.
+If the user acts and cannot tell whether the request is pending, complete, or failed, the app feels broken. Choose feedback proportional to the action; a tiny synchronous toggle may need only its updated state, not a spinner and toast. Faststrap provides primitives, while the application owns server outcomes and state consistency.
+
+For interactions with multiple possible outcomes, define the transitions before building: idle → loading → success, empty, validation/error, or interrupted/cancelled as applicable. Avoid adding states a feature cannot reach. For repeated or overlapping requests, decide whether to disable, serialize, cancel, or accept the latest response; ensure stale responses cannot misrepresent current server state. A client-side disabled state does not replace server idempotency or authorization.
 
 ---
 
@@ -196,6 +198,8 @@ def register(username: str, email: str, password: str):
 
 ## 4. Toast & Notification Feedback Ecosystem
 
+The `0.11.1` wheel exports all of the APIs below. Choose the close behavior intentionally: `Toast` uses Bootstrap JavaScript for dismissal/autohide; `SimpleToast` is zero-JS and intentionally does not render a close button; modern toasts use Faststrap's separate `modern-toast.js` runtime. Do not diagnose an absent close control as a click-handler failure until the chosen component's markup and runtime requirements are checked.
+
 Faststrap provides a complete suite of toast and notification primitives tailored for every feedback scenario:
 
 ### 1. High-Polish Modern Toasts (`ModernToast`)
@@ -217,6 +221,8 @@ ModernToast(
     dismissible=True,
 )
 ```
+
+`ModernToast`/`ModernToastStack` need the ModernToast runtime. `add_bootstrap` includes it when it detects these components in the provided component list; when composing a response that bypasses detection, use the supported explicit asset option from the installed version. Its dismiss button and action behavior are implemented by `static/js/modern-toast.js`. Verify generated markup includes a close button when `dismissible=True`, the runtime is served, and no overlay intercepts the click. Use the generated signatures and `component-api.md` for current parameters.
 
 ### 2. Convenience Toast Presets (`SuccessToast`, `ErrorToast`, `WarningToast`, `InfoToast`)
 Use for immediate, standardized toast responses:
@@ -244,6 +250,8 @@ from faststrap import SimpleToast
 SimpleToast("Profile updated!", variant="success", duration=4000, position="top-right")
 ```
 
+`SimpleToast` deliberately omits an interactive close control because it works without JavaScript; its CSS animation handles timed fade-out. Set `duration=0` for a persistent no-JS notice and pair it with an explicit page-level dismissal/navigation path if users need to clear it.
+
 ### 4. Out-of-Band (OOB) HTMX Responses with `toast_response`
 Use when an HTMX action updates a specific page element AND shows a toast notification in one server response:
 
@@ -261,6 +269,8 @@ def handle_subscribe(email: str):
         toast_id="toast-container",
     )
 ```
+
+`toast_response` is exported from `faststrap.presets`, not the top-level `faststrap` namespace. It returns the main content plus an out-of-band `Toast`; it does not automatically choose `ModernToast`. Ensure the page has the matching toast container and Bootstrap JS. The `modern=True` parameter selects ModernToast in the current implementation; check its actual `toast_id`/container expectations before using that option.
 
 ### 5. Persistent Drawer Activity Feed (`NotificationCenter`)
 Use for notifications drawers, activity streams, and historical event logs:
@@ -403,8 +413,8 @@ OptimisticAction(
 
 Before shipping any interactive page, verify:
 
-- [ ] Every `Button` that triggers a mutation uses `LoadingButton` or has `hx-indicator`
-- [ ] Forms with submit buttons use `LoadingButton` or show loading state
+- [ ] Requests that take long enough to wait or could be repeated show an appropriate pending state; simple immediate state changes are not burdened with unnecessary spinners
+- [ ] Form submissions prevent accidental duplicate interaction where appropriate, preserve values on validation failure, and show server-confirmed outcomes
 - [ ] Success actions show a `Toast` or `Alert` with `variant="success"`
 - [ ] Errors show a `Toast` with `variant="danger"` or inline `Alert`
 - [ ] Validation errors use `FormErrorSummary` at the top of the form
@@ -413,9 +423,11 @@ Before shipping any interactive page, verify:
 - [ ] `aria-busy="true"` is set on loading elements
 - [ ] Keyboard users can still see loading state (not just color-based)
 - [ ] Empty/error states have clear recovery paths
+- [ ] Repeated, overlapping, interrupted, or cancelled requests have a defined outcome when the interaction can encounter them
+- [ ] HTMX targets exist and stable root IDs are preserved when the chosen swap strategy needs them; focus and announcements are checked after replacement
 - [ ] Mobile layout is explicitly designed (not just desktop collapsed)
 - [ ] Cards use `Row(cols=1, cols_md=2, cols_lg=4)` for equal grids, or `Col(span=12, md=6, lg=3)` to size columns individually
-- [ ] No custom CSS media queries for layout structure
+- [ ] Standard responsive structure uses Bootstrap/Faststrap utilities where they fit; app-specific media rules are scoped to a real content/layout need
 - [ ] Bootstrap display utilities (`d-none`, `d-md-block`) used for show/hide
 
 ---
@@ -490,7 +502,6 @@ Div("Content", cls="mb-3 mb-md-4")
 
 ## See Also
 
-- [Form Workflow](../references/form-workflow.md)
-- [HTMX Recipes](../references/htmx-recipes.md)
-- [Button Component Reference](../../components/forms/button.md)
-- [LoadingButton Preset Reference](../../presets/index.md)
+- [Form Workflow](form-workflow.md)
+- [HTMX Recipes](htmx-recipes.md)
+- [Faststrap API Reference](component-api.md)

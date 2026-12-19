@@ -58,7 +58,7 @@ Choose `DataTable()` instead of a raw table when:
 
 ### Choose the right mobile data presentation
 
-Faststrap 0.10+ (verified on 0.10.1) adds two complementary options. They are not a mandate to turn every table into cards:
+Faststrap 0.10+ (verified against 0.11.1) adds two complementary options. They are not a mandate to turn every table into cards:
 
 - Use `DataTable(mobile_mode="scroll")` (the default) when column-to-column comparison, dense metrics, or analysis is the priority. It keeps the semantic table and allows horizontal scrolling on narrow screens.
 - Use `DataTable(mobile_mode="cards")` when each record can be understood as a standalone summary, such as products, experiment runs, or student records.

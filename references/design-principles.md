@@ -1,14 +1,14 @@
 # Design principles for Faststrap apps
 
-Principles first, recipes second. Apply these to every mode; data/ML apps apply them quietly (no flourish), consumer apps apply them with a stated direction (`style-directions.md`).
+Principles first, recipes second. Apply these to every mode; data/ML apps apply them quietly (no flourish), consumer apps apply them with a stated direction (`style-directions.md`). For new interfaces and broad redesigns, use `design-system-workflow.md`; for a small fix, reuse the existing system and inspect only the affected states and breakpoints.
 
 ## 1. Process
 
-1. **Brief.** Audience, the one job-to-be-done, frequency of use (daily tool vs one-time visit), data volume, device.
+1. **Brief.** Audience, the one job-to-be-done, frequency of use (daily tool vs one-time visit), content/data, risk, and device. Infer what the request or app already makes clear; ask only for missing context that changes the solution.
 2. **Hierarchy.** Decide the single most important thing on each screen and the single primary action. Everything else is secondary or hidden behind progressive disclosure.
-3. **Tokens.** Pick type scale, spacing scale, color roles, radius and elevation once, then reuse (below).
-4. **Layout.** Mobile-first single column, then widen. Content width 60-75 characters for prose; tables and charts can be wider.
-5. **States.** Design loading, empty, error, partial, success and disabled states for every data region and action before polishing the happy path.
+3. **Direction and tokens.** Choose a visual direction for the product's task, then reuse type, spacing, semantic color roles, radius, elevation, and component variants. Directions are starting points, not templates; see `style-directions.md` and `design-system-workflow.md`.
+4. **Layout.** Start with the content's reading and task order, then adapt it across widths. Keep prose around 60–75 characters; tables and charts can be wider when their data requires it.
+5. **States.** Identify which loading, empty, error, partial/stale, success, disabled, selected, and focus states apply to each data region and action before polishing the happy path. Do not add fictitious states where the feature has no such behavior.
 6. **Polish and verify.** Contrast, focus, keyboard, touch targets, 375/768/1280 px.
 
 ## 2. Hierarchy and layout
@@ -20,8 +20,12 @@ Principles first, recipes second. Apply these to every mode; data/ML apps apply 
 - Progressive disclosure: advanced filters in a `Collapse`/`Accordion`, row details in a `Drawer` or `Modal`, long text clamped (`TextClamp`).
 - Navigation: at most 5-7 top-level items; the current location is visibly marked (`active`); breadcrumbs for depth > 2.
 - Do not center everything. Left-align reading content and data; center only short hero or empty-state content.
+- Let visual emphasis reflect task priority and content evidence. A dashboard, editorial page, and marketing page can share tokens while using different compositions and density.
+- For responsive design, decide what changes in order, visibility, interaction, and data presentation at narrow widths; do not treat a stacked desktop layout as automatically usable.
 
 ## 3. Tokens
+
+Define tokens as reusable roles rather than assigning unrelated values per component. Map standard color roles through Bootstrap/Faststrap theme values and adaptive Bootstrap variables; put app-specific identity and layout values in semantic CSS variables following `css-architecture.md`. See `design-system-workflow.md` for the product-to-token decisions and page-level exception rules.
 
 **Type scale** (ratio about 1.2-1.25): 0.8125, 0.875, 1, 1.25, 1.5, 2, 2.5 rem. Use Bootstrap `small`, `fs-5`, `h4`, `display-6`. Body 16 px minimum, line-height 1.5; headings 1.1-1.25. At most two families (one for headings optional). Numeric columns: `font-variant-numeric: tabular-nums` (`cls="tabular"` with a one-line CSS rule, or inline `style`).
 
@@ -79,6 +83,7 @@ Contrast: body text 4.5:1 against its background, large text and UI boundaries (
 - **Error:** plain language, what happened, what to do, a retry control. Keep technical detail behind a disclosure.
 - **Success:** a toast for low-stakes actions, an inline `Alert` for important ones.
 - Buttons are verbs ("Export CSV", "Start training"). Use sentence case. Use real, domain-plausible sample data, never lorem ipsum.
+- Check focus, pressed/selected, disabled, and repeated-use states as well as the initial view. Loading and success feedback must match actual request behavior; HTMX responses should preserve the user's task context.
 
 ## 8. Performance and polish
 
@@ -113,3 +118,4 @@ Before calling a screen done, confirm:
 
 For Data/ML screens also run the checklist in `dense-dashboard-checklist.md`.
 For any metric shown to users also follow `ml-scientific-integrity.md`.
+For a multi-page product, review shared tokens and component behavior across routes while allowing scoped differences in density and composition when the task warrants them.

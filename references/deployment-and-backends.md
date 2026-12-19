@@ -5,7 +5,7 @@ Decide these two things **before writing code**, state them in one line each, an
 1. **Backend mode:** full-stack FastHTML, FastAPI + FastHTML in one process, or FastAPI and FastHTML deployed separately.
 2. **State model of the host:** stateless (Vercel Functions or any serverless host) or stateful (a VM or long-running container). If unsure, design **stateless first**; it also runs fine on a stateful host.
 
-Everything marked *tested* was run against faststrap 0.10.1, python-fasthtml 0.14.x, FastAPI 0.165 and httpx 0.28 (see `assets/examples/hybrid/main.py`). Everything marked *docs* comes from Vercel's documentation read in Nov 2026; re-check it, limits change.
+The local hybrid example evidence was historically tested against Faststrap 0.10.1, python-fasthtml 0.14.x, FastAPI 0.165 and httpx 0.28 (see `assets/examples/hybrid/main.py`); re-run it against a project's pinned package before relying on current framework behavior. Vercel facts were read from its documentation in Nov 2026; re-check them because hosting limits can change.
 
 ## 1. Backend modes
 

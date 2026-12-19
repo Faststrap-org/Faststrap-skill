@@ -1,4 +1,4 @@
-# API pitfalls (verified against Faststrap 0.10.1)
+# API pitfalls (verified against Faststrap 0.11.1; historical 0.10.1 findings are version-scoped)
 
 Almost every component accepts `**kwargs` and turns unknown keywords into HTML attributes. A wrong keyword does not raise: it renders, looks "fine" in the code, and the UI is quietly wrong. Every row below was reproduced against the installed package. Wrong examples are in `text` fences on purpose so the signature checker ignores them.
 
@@ -15,7 +15,7 @@ Run `python scripts/check_signatures.py <file>` before finishing, and `python sc
 | `Center(x, text=True)` | `Center(x, text_center=True)` | Parameters are `min_height, max_width, text_center`. |
 
 | `Navbar(A("Runs", cls="nav-link"), brand="App")` | `Navbar(items=[A("Runs", href="/runs", cls="nav-link")], brand="App")`. Positional children are not wrapped in `.navbar-nav`, so the links render with no spacing (seen in a real screenshot). |
-| `DataTable(rows, searchable=True)` for accessible search | Unpatched `0.10.1` renders its search `<input>` with a placeholder and no `aria-label` (found by `browser_check.py`). Put `ActiveSearch(endpoint=..., target="#t", hx_swap="outerHTML", aria_label="Search runs")` above a non-searchable table if running unpatched `0.10.1`; pagination links still carry `q`. |
+| `DataTable(rows, searchable=True)` for accessible search | Faststrap 0.10.1 rendered its search `<input>` with a placeholder and no `aria-label` (historical browser finding, fixed in 0.10.2). On 0.11.1 use the component's current accessible search behavior; retain a separately labeled `ActiveSearch` only when its interaction better fits the page. |
 | `Chip("X", removable=True, href="/x")` (or `type=` / `hx_*`) | `Chip("X", removable=True, on_remove="hx-delete='/x'")`. Removable chips cannot also be links or action controls (`ValueError`) because the close `<button>` cannot be nested inside another interactive control. |
 | `DataTable(...)` inside a narrow card on phones | Wrap in `Div(..., cls="table-responsive")` or the last columns are clipped. |
 

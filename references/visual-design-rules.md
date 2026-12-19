@@ -2,7 +2,7 @@
 
 Use these rules when building a Faststrap page that should feel polished, modern, and intentionally designed rather than default Bootstrap.
 
-These are not brand rules for one single project. They are a baseline for polished consumer and SaaS work; numeric sizes below suit the Consumer and Hybrid modes. Data/ML tools use the quieter defaults in `design-principles.md` and `ml-dashboard-archetypes.md`. Principles and checklists live in `design-principles.md`; chosen tokens come from `style-directions.md`.
+These are not brand rules for one project. They are craft guidance, not a universal visual template; numeric sizes below suit Consumer and Hybrid work. Data/ML tools use the quieter defaults in `design-principles.md` and `ml-dashboard-archetypes.md`. Choose roles and page composition from the product task, then map shared decisions through `design-system-workflow.md`, `style-directions.md`, and `css-architecture.md`.
 
 ---
 
@@ -56,6 +56,8 @@ Avoid:
 - default Bootstrap blue as the whole visual identity
 - too many unrelated accent colors
 - highly saturated colors everywhere at once
+
+Assign semantic roles before choosing individual values: page and raised surfaces, primary and supporting text, border, action accent, and status meanings. Use Bootstrap/Faststrap adaptive theme variables for standard roles; define app-specific values once in semantic CSS variables. Check text and control contrast in every supported theme.
 
 ---
 
@@ -147,7 +149,8 @@ Recommended approach:
 - start with one-column layouts
 - expand at `md` and `lg` only where the content has room
 - use patterns like `Row(..., cols=1, cols_md=2, cols_lg=3)`
-- hide dense supporting panels on mobile if they hurt clarity
+- decide how navigation, filters, actions, charts, and tables change presentation or order on narrow screens
+- hide supporting panels only when they are genuinely secondary; do not remove information required for the task
 
 Avoid:
 
@@ -166,6 +169,8 @@ Every polished page should account for:
 - error state
 
 These states should look integrated with the page, not bolted on at the end.
+
+For interactive controls, also review focus, pressed/selected, disabled, and repeated-request behavior where applicable. Keep state styling consistent across routes while allowing each component to present its state in a form appropriate to the content.
 
 ---
 
@@ -192,5 +197,6 @@ Before finishing, ask:
 - do the cards and buttons look intentionally styled?
 - does the mobile layout feel designed, not merely reduced?
 - do loading and empty states fit the same visual system?
+- do related routes share semantic colors, typography roles, controls, and feedback while retaining task-appropriate layouts?
 
 If the answer is no, the page needs another pass.

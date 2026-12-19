@@ -4,6 +4,8 @@ Use these recipes when a Faststrap app needs interaction but does not need a ful
 
 Start with existing Faststrap components and presets first. Use custom JavaScript only when HTMX and Bootstrap genuinely cannot support the behavior cleanly.
 
+When an HTMX update interacts with motion, use [`motion-engineering.md`](motion-engineering.md) for design and lifecycle review, and [`gsap-motion.md`](gsap-motion.md) for the verified Faststrap GSAP runtime hooks. Do not assume CSS effects or app-owned JavaScript receive automatic initialization or cleanup.
+
 ---
 
 ## Recipe 1: Live Search with `ActiveSearch`
@@ -384,6 +386,37 @@ When a route fetches or swaps content, always account for these states:
   - `Alert(...)`, inline `invalid-feedback`, or `ErrorDialog(...)`
 
 Do not leave a blank region during HTMX swaps when a visible loading or empty state would clarify the experience.
+
+### Plan the request and response states
+
+Before adding a nontrivial interaction, define the state transitions that can actually occur. A simple fast action may not need a separate loading view; a long request, user-editable form, or live region may need several states.
+
+| Event/result | Decide before implementation |
+| --- | --- |
+| Request starts | Which trigger shows progress? Is it disabled, and what content remains visible? |
+| Success with content | Which stable target is replaced or updated? Does the response reflect the committed server state? |
+| Success with no matches/items | Is an empty state distinct from loading and from an error? What useful next action is available? |
+| Validation or server error | Which values are preserved? Where is the error shown and announced? Can the user retry or correct it? |
+| Request interrupted/cancelled | What remains on screen? Can stale results overwrite a newer request? |
+| Repeated/overlapping request | Should the trigger be disabled, requests be serialized, or latest results win? Is the server operation safe to repeat? |
+
+Use the response and swap strategy that fits the feature. An `outerHTML` response must render the expected root with the same stable ID if future requests target that root; an `innerHTML` response keeps the target root and replaces its contents. OOB updates need a unique existing target or an intentional insertion strategy. Verify target existence, response root, IDs, and swap behavior in rendered markup and in a browser. Do not assume every application uses the same swap style.
+
+Choose response status codes deliberately for validation and server errors. Verify the app's configured HTMX version and response-handling rules; do not assume an error-status response will be swapped into the target like a successful response without the relevant handling configured.
+
+### Focus, keyboard, and announcements
+
+- Prefer stable target IDs and avoid duplicate IDs when fragments are inserted or responsive variants coexist.
+- After a swap, check whether the focused control survives. When it is removed, restore focus only when the task requires it, to a meaningful control or heading; do not move focus for routine background refreshes.
+- Keyboard activation must trigger the same request and feedback as pointer activation. Hover and animation are never the only affordance.
+- Give validation and important request outcomes a programmatic status/error announcement as well as visible styling. Avoid announcing every high-frequency poll; announce meaningful changes at a useful rate.
+- Preserve filter values, selection, and scroll context when the user is working in a region. HTMX/Bootstrap does not infer the application's desired context policy.
+
+### Keep server state authoritative
+
+Treat the server response as the source of truth for persisted state, authorization, totals, and validation. If optimistic UI is appropriate, define rollback/error behavior and handle stale or repeated responses. A disabled button reduces accidental duplicate submissions but does not provide server-side idempotency or authorization.
+
+Faststrap's GSAP runtime has selected HTMX lifecycle handling described in `gsap-motion.md` and `motion-engineering.md`. That does not initialize or clean up arbitrary app-owned JavaScript, preserve application-specific state, or select the right response fragment. For custom listeners or observers, explicitly deduplicate/init on insertion and dispose before removal according to the application's lifecycle; verify the actual swap/history flows in a browser.
 
 ---
 

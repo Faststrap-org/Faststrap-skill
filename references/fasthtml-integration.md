@@ -120,7 +120,7 @@ def add_item():
 
 ## 5. Assets: four kinds, four places
 
-Verified against Faststrap 0.10.1 (`inspect.getdoc(add_bootstrap)`, `inspect.getdoc(mount_assets)`).
+Historical verification against Faststrap 0.10.1 (`inspect.getdoc(add_bootstrap)`, `inspect.getdoc(mount_assets)`); check the installed version and generated signatures for current parameters.
 
 | Kind | Where it lives | How it is served |
 | --- | --- | --- |

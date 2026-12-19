@@ -68,3 +68,30 @@ Before writing a non-trivial page:
 3. Only then compose the page.
 
 This dramatically reduces hallucinated component names and wrong kwargs.
+
+## Agent-facing schemas in `faststrap.agents`
+
+Faststrap 0.11.1 also exposes a separate `faststrap.agents` module. It is protocol/discovery metadata, not the component registry above and not an agent execution or security system.
+
+```python
+from faststrap.agents import agent_action, mount_agent_manifest
+
+@app.post("/items/archive")
+@agent_action(
+    "archive_items",
+    description="Archive selected items",
+    requires_confirmation=True,
+)
+def archive_items(ids: str):
+    # Apply ordinary authentication, authorization, validation,
+    # idempotency, and audit checks here.
+    ...
+
+mount_agent_manifest(app, name="Inventory App")
+```
+
+`agent_action` annotates a route; `requires_confirmation` is descriptive metadata and does not itself present a confirmation step or block execution. `mount_agent_manifest()` exposes the manifest (by default `/.well-known/faststrap-agent.json`); `export_form_schema()` and `export_table_schema()` describe UI schemas. Protect the manifest and every action according to the application's policy, and do not include secrets or sensitive fields in exported metadata. Use `references/component-api.md` for the exact 0.11.1 signatures.
+
+## Offline and synchronization UI
+
+`OfflineBanner`, `SyncQueueBadge`, `SyncStatusIndicator`, and `PendingChangesList` are beta presentation/interaction primitives. `OfflineBanner` reflects browser online/offline events; the other components render status, counts, and retry affordances. They do not implement durable offline mutation storage, retry scheduling, idempotency, conflict resolution, or background sync. Build and test those behaviors in the application or a dedicated service-worker/data layer; never claim offline writes are safe merely because the banner appears.

@@ -17,12 +17,14 @@ dynamic **kwargs, getattr() calls and code that is never parsed are not checked.
 Usage:
     python check_signatures.py app.py [more files or directories]
     python check_signatures.py --strict-fences docs/     # also fail on unparseable code fences
+    python check_signatures.py --expected-version 0.11.1 --strict-fences references assets
 
 Exit code is 1 when problems are found, so it can gate a CI step or an agent loop.
 """
 from __future__ import annotations
 
 import ast
+import argparse
 import inspect
 import re
 import sys
@@ -45,7 +47,7 @@ HTML_ATTRS = {
 }
 HTML_PREFIXES = ("data_", "aria_", "hx_", "on", "x_", "hx-", "data-", "aria-")
 
-# Silent-failure patterns with a precise fix message (verified against faststrap 0.10.1).
+# Silent-failure patterns with a precise fix message (checked against Faststrap 0.11.1).
 KNOWN = {
     ("Col", "cols"): "Col has no `cols`. Use span=/sm=/md=/lg=/xl= on Col, or cols=/cols_md= on Row.",
     ("Col", "cols_sm"): "Use Col(sm=...) or Row(cols_sm=...).",
@@ -78,19 +80,46 @@ DOCS_EXEMPT = {"api-pitfalls.md"}  # intentionally quotes wrong code
 
 
 def _public_callables() -> dict:
+    """Index supported public call forms by their canonical and short names."""
     out: dict = {}
-    mods = [faststrap, presets, integrations]
-    for sub in ("chartjs", "gsap"):
-        m = getattr(integrations, sub, None)
-        if m is not None:
-            mods.append(m)
-    for mod in mods:
-        for n in dir(mod):
-            if n.startswith("_"):
+    modules = [
+        ("faststrap", faststrap),
+        ("faststrap.presets", presets),
+        ("faststrap.integrations", integrations),
+    ]
+    for sub in ("chartjs", "gsap", "three"):
+        mod = getattr(integrations, sub, None)
+        if inspect.ismodule(mod):
+            modules.append((f"faststrap.integrations.{sub}", mod))
+    try:
+        import faststrap.agents as agents
+        modules.append(("faststrap.agents", agents))
+    except ImportError:  # Older releases do not provide the agent namespace.
+        agents = None
+
+    for module_path, module in modules:
+        for name in dir(module):
+            if name.startswith("_"):
                 continue
-            o = getattr(mod, n)
-            if callable(o) and not inspect.ismodule(o):
-                out.setdefault(n, o)
+            obj = getattr(module, name)
+            if callable(obj) and not inspect.ismodule(obj):
+                out.setdefault(name, obj)
+                out.setdefault(f"{module_path}.{name}", obj)
+
+    gsap_module = getattr(integrations, "gsap", None)
+    for class_name in ("Gsap", "Motion"):
+        cls = getattr(gsap_module, class_name, None) if gsap_module is not None else None
+        if not inspect.isclass(cls):
+            continue
+        for method_name in dir(cls):
+            if method_name.startswith("_"):
+                continue
+            method = getattr(cls, method_name)
+            if callable(method):
+                key = f"{class_name}.{method_name}"
+                out.setdefault(key, method)
+                out.setdefault(f"faststrap.integrations.gsap.{key}", method)
+                out.setdefault(f"faststrap.{key}", method)
     return out
 
 
@@ -130,7 +159,16 @@ def _imports(tree: ast.AST):
             elif node.module.startswith("faststrap"):
                 for a in node.names:
                     if a.name != "*":
-                        local[a.asname or a.name] = a.name
+                        alias = a.asname or a.name
+                        is_module = (
+                            node.module == "faststrap" and a.name in {"agents", "presets", "integrations"}
+                        ) or (
+                            node.module == "faststrap.integrations" and a.name in {"chartjs", "gsap", "three"}
+                        )
+                        if is_module:
+                            mods[alias] = f"{node.module}.{a.name}"
+                        else:
+                            local[alias] = a.name
         elif isinstance(node, ast.Import):
             for a in node.names:
                 if a.name.startswith("faststrap"):
@@ -147,14 +185,33 @@ def _resolve(func: ast.AST, fh: set, local: dict, mods: dict):
             return None
         return func.id if func.id in CALLABLES else None
     if isinstance(func, ast.Attribute):
+        parts = [func.attr]
         base = func.value
-        # fs.Col, faststrap.Col, faststrap.presets.LoadingButton, fs.integrations.ChartJS
-        parts = []
         while isinstance(base, ast.Attribute):
             parts.append(base.attr)
             base = base.value
-        if isinstance(base, ast.Name) and base.id in mods:
-            return func.attr if func.attr in CALLABLES else None
+        if isinstance(base, ast.Name):
+            if base.id in mods:
+                target = ".".join([mods[base.id], *reversed(parts)])
+                if target in CALLABLES:
+                    return target
+                if target.startswith((
+                    "faststrap.agents.",
+                    "faststrap.integrations.three.",
+                    "faststrap.integrations.gsap.",
+                    "faststrap.Gsap.",
+                    "faststrap.Motion.",
+                )):
+                    return target
+                # Preserve support for imports such as `import faststrap as fs`.
+                short = parts[-1]
+                return short if short in CALLABLES else None
+            canonical = local.get(base.id, base.id)
+            target = ".".join([canonical, *reversed(parts)])
+            if target in CALLABLES:
+                return target
+            if canonical in {"Gsap", "Motion"}:
+                return target
     return None
 
 
@@ -210,6 +267,14 @@ def check_tree(tree: ast.AST, origin: str, line_offset: int = 0, inline: bool = 
             continue
         sig = _sig(name)
         if sig is None:
+            if name.startswith((
+                "Gsap.", "Motion.", "faststrap.Gsap.", "faststrap.Motion.",
+                "faststrap.integrations.gsap.Gsap.", "faststrap.integrations.gsap.Motion.",
+                "faststrap.agents.", "faststrap.integrations.three.",
+            )):
+                Stats.calls += 1
+                problems.append((origin, node.lineno + line_offset, f"{name}(...)" ,
+                                 "unknown public Faststrap API in this namespace for the installed version"))
             continue
         Stats.calls += 1
         params = sig.parameters
@@ -347,10 +412,20 @@ def check_file(path: Path, strict: bool) -> list:
 
 
 def main(argv: list) -> int:
-    strict = "--strict-fences" in argv
-    paths = [Path(a) for a in argv if not a.startswith("--")]
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--strict-fences", action="store_true")
+    parser.add_argument("--expected-version", help="fail unless the imported Faststrap version matches this value")
+    parser.add_argument("paths", nargs="*", type=Path)
+    args = parser.parse_args(argv)
+    strict = args.strict_fences
+    paths = args.paths
     if not paths:
-        print(__doc__)
+        parser.error("at least one file or directory path is required")
+    ver = getattr(faststrap, "__version__", "?")
+    module_path = Path(faststrap.__file__).resolve()
+    print(f"Faststrap environment: version={ver}; module={module_path}")
+    if args.expected_version and ver != args.expected_version:
+        print(f"VERSION MISMATCH: expected Faststrap {args.expected_version}, imported {ver}")
         return 2
     files: list = []
     for p in paths:
@@ -368,7 +443,6 @@ def main(argv: list) -> int:
             continue
         seen.add(key)
         print(f"{origin}:{ln}: {call}: {msg}")
-    ver = getattr(faststrap, "__version__", "?")
     print(f"\nfaststrap {ver}: {len(seen)} problem(s) in {Stats.files} file(s)")
     print(f"coverage: {Stats.calls} Faststrap calls resolved ({Stats.splat_calls} use *args/**kwargs and are only partly checked), "
           f"{Stats.fences_parsed} code fences parsed, {Stats.inline_checked} inline `Call(...)` snippets, "

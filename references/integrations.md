@@ -1,6 +1,6 @@
-# Optional integrations (verified against Faststrap 0.10.2+)
+# Optional integrations (verified against Faststrap 0.11.1)
 
-The installed package ships three opt-in CDN-first integrations: **Chart.js**, **GSAP**, and **Three.js** (`@experimental`). KaTeX (`Math`), Mermaid (`Mermaid`), `Markdown`, and `MapView` are ordinary components, not integrations. Signatures are generated into the last section of `component-api.md`; this file says how to use them. After a Faststrap upgrade run `python scripts/dump_signatures.py > references/component-api.md` and re-check this file.
+The installed package ships opt-in integrations for **Chart.js**, **GSAP Motion**, and **Three.js** (`@experimental`). KaTeX (`Math`), Mermaid (`Mermaid`), `Markdown`, and `MapView` are ordinary components, not integrations. Signatures are generated into `component-api.md`; this file routes to the task guides. The current generated reference is from the published `0.11.1` wheel and exact tag. After an upgrade, refresh the API baseline and regenerate signatures from the intended installed artifact.
 
 All integrations load scripts from a CDN at runtime (jsDelivr by default). Offline or air-gapped deployments need `cdn_url=` pointing at your own copy under `assets/`. Say this in your delivery notes.
 
@@ -29,17 +29,9 @@ add_chartjs(app)                       # once; version 4.4.7, deferred
 
 Live-updating charts: render the chart once and push data through a small endpoint plus your own script, or re-render the whole `ChartJS` fragment with an HTMX swap and the same `chart_id`. Do not poll faster than the data changes.
 
-## GSAP
+## GSAP Motion
 
-```python
-from faststrap import add_gsap
-from faststrap.integrations import GsapReveal   # Motion is an alias with the same signature
-
-add_gsap(app)                                   # once; version 3.12.5, deferred, reduced-motion aware
-GsapReveal(Card(...), preset="fade-up", delay=0.1, stagger=0.08)
-```
-
-Presets: `fade, fade-down, fade-up, pop, scale, slide-left, slide-right`. It renders a `<div data-fs-gsap="...">`. The bundled init script checks `prefers-reduced-motion`; keep it enabled (`include_init=True`). Use motion for entrance and state change, not for data regions that refresh.
+Faststrap 0.11.1 ships a declared Python helper/runtime layer over GSAP 3.15.1; it is not full GSAP API parity. Start with [`gsap-motion.md`](gsap-motion.md) for setup, helper coverage, plugins, runtime lifecycle, accessibility, CSP, and verified limits. The older `GsapReveal` shortcut remains an integration component, but the 0.11 motion system uses `Gsap`/`Motion` helpers and the external runtime.
 
 ## Three.js (`@experimental`)
 

@@ -3,6 +3,7 @@
 This repository is a FastHTML application built with Faststrap (verify the pinned version: `pip show faststrap`).
 
 ## Before changing UI
+If the Faststrap App Builder skill is available, treat its `SKILL.md` as the task router. For new or substantially redesigned interfaces, consult its design-system workflow; consult motion guidance only when the interaction benefits from motion, and use the GSAP reference for Faststrap-specific API details.
 1. Read the app entrypoint, the shared theme/defaults module, the layout shell, the app CSS and the closest route module.
 2. Classify the app: Data/ML/Internal, Consumer/SaaS/E-commerce, or Hybrid. State the style direction in one line.
 3. For any Faststrap signature you are unsure of, check the installed package (`python scripts/dump_signatures.py`) instead of guessing. Almost every component takes `**kwargs`, so wrong keywords never raise.
@@ -19,7 +20,7 @@ This repository is a FastHTML application built with Faststrap (verify the pinne
 - Backend mode: <full-stack FastHTML | FastAPI + FastHTML one process (UI mounted at `/` last, API under `/api`) | split: UI calls API_URL over HTTP>. Host: <stateless Vercel | stateful container>. If stateless: `secret_key` from env, no durable state in memory or on disk, uploads go to object storage.
 
 ## Definition of done
-- `python scripts/check_signatures.py <changed files>` is clean.
+- The signature check passes with `--expected-version` set to the app's exact pinned Faststrap version; do not assume the global install matches.
 - `python scripts/smoke_render.py app:app` passes (or report why it could not run).
 - `python scripts/check_deploy.py app/` has no unexplained warnings.
 - Loading, empty and error states exist; focus and labels are intact; checked at 375, 768 and 1280 px.

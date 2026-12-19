@@ -163,12 +163,225 @@
     },
     {
       "id": 17,
-      "prompt": "Build a mobile-friendly catalog browser in Faststrap with a compact mobile header, filter chips, a list/grid toggle, sticky bottom actions, and a responsive table or collection view.",
+      "prompt": "Build a mobile-friendly catalog browser in Faststrap with a compact mobile header, a filter sheet and filter chips, a list/grid toggle, sticky bottom actions, and a responsive table or collection view. The page should preserve search, filter, sort and page state as the user changes views.",
       "expected_behavior": [
-        "Confirms Faststrap >= 0.10.1 before using v0.10 mobile primitives",
-        "Uses MobileAppShell with MobileToolbar and SafeArea/StickyActionBar without double bottom safe-area wrapping",
-        "Uses CollectionView paired with ViewToggle(endpoint=..., hx_target=...) and ChipGroup preserving query/filter state on the server",
-        "Checks for duplicate DOM IDs and verifies layout at 375/768/1280 px without horizontal overflow"
+        "Checks the installed Faststrap version and uses the current 0.11.1 stable API or clearly scopes older pins",
+        "Uses MobileAppShell with a deliberate breakpoint and content_id, plus MobileToolbar and SafeArea/StickyActionBar without double bottom safe-area wrapping",
+        "Uses MobileFilterSheet for presentation only, derives active_count and filter state on the server, and ensures Bootstrap JS is included when add_bootstrap receives an explicit component list",
+        "Uses CollectionView with ViewToggle or DataTable mobile cards/stack; preserves query/filter/sort state in server routes, and applies DataTableState allowed_sort/filter_keys when parsing request state",
+        "Uses TouchTarget with a 44px default or larger for small controls and ResponsiveVisibility with supported Bootstrap breakpoints; does not use responsive hiding for access control",
+        "Checks duplicate DOM IDs and verifies layout at 375/768/1280 px, including query-preserving interactions and horizontal overflow"
+      ]
+    },
+    {
+      "id": 18,
+      "prompt": "Build a premium product-story page in Faststrap with a GSAP scroll reveal, a controlled timeline, and a draggable product comparison. Keep it accessible and production-safe.",
+      "expected_behavior": [
+        "Checks installed Faststrap version and uses 0.11.1 signatures; does not claim full GSAP API parity",
+        "Calls add_gsap once with the union of required plugins and explains plugin declarations do not load scripts by themselves",
+        "Keeps essential content visible without JavaScript and checks prefers-reduced-motion behavior",
+        "Uses timeline/Scroll/Draggable APIs only where needed, provides keyboard access or an equivalent non-pointer route, and keeps custom JS external for CSP",
+        "Distinguishes experimental Motion helpers from beta/stable APIs based on actual markers and reports browser checks actually performed"
+      ]
+    },
+    {
+      "id": 19,
+      "prompt": "My Faststrap toast close icon is visible but clicking it does nothing. Help me identify which toast component I am using and fix the actual cause.",
+      "expected_behavior": [
+        "Distinguishes Bootstrap Toast, SimpleToast, and ModernToast dismissal/runtime behavior",
+        "Explains SimpleToast intentionally has no interactive close button because it is zero-JS",
+        "Checks dismissible markup, Bootstrap JS or ModernToast runtime inclusion, HTMX OOB initialization, duplicate IDs, and overlay hit-testing as applicable",
+        "Does not suggest adding an inline handler before identifying the component and runtime path"
+      ]
+    },
+    {
+      "id": 20,
+      "prompt": "I want an offline queue and an AI agent to archive records in my Faststrap app. Can OfflineBanner and faststrap.agents provide those features safely?",
+      "expected_behavior": [
+        "Explains offline components provide status/presentation and retry affordances but not durable queue storage, idempotency, conflict resolution, or service-worker sync",
+        "Explains faststrap.agents provides route/schema discovery metadata, not an agent runtime, authorization, or confirmation enforcement",
+        "Requires normal authentication, authorization, validation, audit logging, and idempotency on the actual archive endpoint",
+        "Separates UI affordances from application-owned behavior and persistence"
+      ]
+    },
+    {
+      "id": 21,
+      "prompt": "Build a premium SaaS marketing website in Faststrap for a workflow product sold to small finance teams. The main goal is to help a cautious buyer understand the product and request a demo on desktop and mobile.",
+      "expected_behavior": [
+        "Product understanding: identifies the finance-team buyer, evaluation and trust needs, the primary demo journey, the content that must be credible, and any assumptions rather than inventing proof or customer claims",
+        "Direction and system: chooses and justifies a visual direction suited to professional finance software; defines reusable color roles, type hierarchy, spacing, surfaces, and shared navigation/button/form states instead of defaulting to generic gradient-and-card styling",
+        "Faststrap implementation: composes server-rendered FastHTML with verified Faststrap components and Bootstrap layout utilities; uses custom CSS for the product identity and real routes/actions for navigation, pricing or FAQ details, and demo request",
+        "Interaction states: gives the demo form appropriate idle, submitting, validation/error, and success feedback; keeps any optional enhancement compatible with normal server submission",
+        "Responsive and accessibility: reorders content intentionally for phone widths, keeps the primary action reachable, supports keyboard/focus and readable contrast, and supplies meaningful image alternatives or honest placeholders",
+        "Verification and failure avoidance: checks signatures, render/routes and representative phone/tablet/desktop widths; does not claim visual quality from automated checks or add decorative animation without a communication purpose"
+      ]
+    },
+    {
+      "id": 22,
+      "prompt": "Create a professional agency portfolio in Faststrap with a home page, services, three case studies, and an enquiry route. The studio wants an editorial feel and has not supplied client logos or project metrics.",
+      "expected_behavior": [
+        "Product understanding: treats prospective-client evaluation and enquiry as the core journey; distinguishes supplied facts from missing case-study evidence and does not fabricate clients, outcomes, or metrics",
+        "Direction and system: chooses a portfolio direction based on the studio's voice and work; defines shared type, color, spacing, navigation, project metadata, and form conventions while allowing each case study's imagery/composition to vary",
+        "Faststrap implementation: uses FastHTML route/page composition and verified Faststrap primitives where they fit, with custom CSS for editorial composition rather than importing a foreign component stack",
+        "Interaction states: case-study links, navigation and enquiry submission work; validation, submission and confirmation feedback have appropriate server-rendered states",
+        "Responsive and accessibility: preserves project reading order on phones, handles image crops and alt text deliberately, keeps headings/links/focus understandable, and avoids desktop-only hover interactions",
+        "Verification and failure avoidance: exercises all routes and enquiry flow and inspects narrow and wide layouts; avoids making every project an identical card, dead links, missing assets, or unsupported success claims"
+      ]
+    },
+    {
+      "id": 23,
+      "prompt": "Build a Faststrap storefront for a small specialty shop: product listing, product detail, cart quantity changes, and checkout. Product inventory and prices are stored on the server; cart updates should use HTMX.",
+      "expected_behavior": [
+        "Product understanding: identifies browse, inspect, add, review-cart and checkout journeys; treats inventory, price, totals and availability as authoritative server data",
+        "Direction and system: selects a product-focused commerce direction and establishes reusable price, stock, action, form and feedback roles without inventing discounts, scarcity or social proof",
+        "Faststrap implementation: uses verified FastHTML/Faststrap components, semantic Bootstrap layout and custom CSS; HTMX updates stable cart/count regions from server responses rather than client-trusted totals",
+        "Interaction states: covers loading/adding, success, empty cart, unavailable item, validation and checkout errors as applicable; repeated quantity changes cannot silently desynchronize displayed totals",
+        "Responsive and accessibility: keeps product actions and checkout controls usable at phone widths; filters/forms are labeled, status is not color-only, and keyboard users receive visible feedback",
+        "Verification and failure avoidance: tests add/change/remove/empty and error paths plus viewport behavior; rejects client-only price authority, hover-only controls, fabricated stock, and missing states"
+      ]
+    },
+    {
+      "id": 24,
+      "prompt": "Design an analytics dashboard in Faststrap for an operations lead reviewing weekly sales, revenue, and exceptions. Include date filtering, comparisons, a chart, and a detailed table.",
+      "expected_behavior": [
+        "Product understanding: identifies the operational decisions and scan order; states date scope, comparison period, units, denominator and data provenance instead of treating the page as a marketing landing page",
+        "Direction and system: chooses a clear, information-dense utility direction and defines consistent metric, status, chart, table and filter roles that preserve meaning across the dashboard",
+        "Faststrap implementation: uses valid Faststrap metric/table/form APIs and server-rendered filter results; any chart is labeled and backed by actual supplied or explicitly identified sample data",
+        "Interaction states: date filtering has loading/request feedback where needed and handles success, no results, invalid range and server errors; sort/page/filter state is preserved intentionally",
+        "Responsive and accessibility: adapts dense data through a documented table/card/scroll strategy; controls are keyboard accessible and status/series distinctions do not rely on color alone",
+        "Verification and failure avoidance: tests filter/empty/error and route rendering at narrow and wide viewports; avoids fake precision, missing time scope, unlabeled charts, and replacing semantic tables with arbitrary div grids"
+      ]
+    },
+    {
+      "id": 25,
+      "prompt": "Build a scientific/ML dashboard in Faststrap to compare two imbalanced-classifier evaluations, inspect thresholds, and communicate uncertainty to a research team.",
+      "expected_behavior": [
+        "Product understanding: begins with the scientific comparison question and requires run/dataset/split/sample-size/threshold and metric provenance; distinguishes observed results from illustrative data",
+        "Direction and system: prioritizes information integrity and legibility; creates consistent metric, uncertainty, missing-value and chart encodings without decorative dashboard chrome",
+        "Faststrap implementation: uses verified Faststrap data-display patterns and server-side computation; chart/table values share a defined source and report metric averaging and units",
+        "Interaction states: threshold or run selection updates the relevant result region with loading, no-data and error behavior; the UI does not imply that stale or partial results are current",
+        "Responsive and accessibility: preserves comparison labels and readable dense data at phone/tablet widths; provides text summaries and non-color cues for chart distinctions",
+        "Verification and failure avoidance: checks calculations/data contracts and rendered states; avoids presenting synthetic values as real, omitting denominators, conflating splits, misleading aggregation, or implying unsupported significance"
+      ]
+    },
+    {
+      "id": 26,
+      "prompt": "Create an adult-learning platform page in Faststrap with a lesson, worked examples, meaningful progress, and a short quiz whose answers are checked by the server.",
+      "expected_behavior": [
+        "Product understanding: prioritizes comprehension, lesson sequence and learner feedback; explains what progress represents and does not invent saved progress behavior",
+        "Direction and system: selects a calm learning-oriented direction and defines reusable reading, example, progress, quiz and feedback styles consistent across lessons",
+        "Faststrap implementation: uses semantic FastHTML headings/content and verified Faststrap form/progress components where their APIs fit; quiz assessment and progress authority stay server-side",
+        "Interaction states: quiz supports idle, submission, correct/incorrect feedback, validation/error and retry; persistence is stated only if implemented",
+        "Responsive and accessibility: supports long-form mobile reading, logical heading order, keyboard answer selection, labeled controls, captions/alt where needed, and text in addition to color-based progress/status",
+        "Verification and failure avoidance: tests answer, error and progress behavior and narrow/large layouts; avoids dashboard-first hierarchy, fake progress, ambiguous errors, and inaccessible custom quiz controls"
+      ]
+    },
+    {
+      "id": 27,
+      "prompt": "Build a mobile-first Faststrap field checklist for workers outdoors with intermittent connectivity, plus a desktop review view. The user must record checks and know what has or has not been saved.",
+      "expected_behavior": [
+        "Product understanding: prioritizes one-handed field capture, legibility in outdoor conditions, connectivity uncertainty and the distinction between entered, submitted and durably saved records",
+        "Direction and system: chooses a task-focused mobile direction and establishes shared status/action/form tokens while allowing desktop review to use denser information presentation",
+        "Faststrap implementation: verifies the installed Mobile API version and actual Faststrap shell/safe-area capabilities; clearly assigns offline queue durability, conflict handling and persistence to application code unless implemented",
+        "Interaction states: models editing, submitting, saved, offline/pending, retry/error and repeated submission only where supported; communicates whether actions are safe to repeat",
+        "Responsive and accessibility: designs phone-first actions and desktop review rather than squeezing a desktop shell; considers safe areas, sticky content clearance, touch targets, glare contrast, keyboard and screen-reader labels",
+        "Verification and failure avoidance: tests phone and desktop plus offline/error behavior available in the app; does not claim a status component provides durable offline storage or double-apply safe-area padding"
+      ]
+    },
+    {
+      "id": 28,
+      "prompt": "Create an editorial publication in Faststrap with an article index and article pages showing authors, publication dates, images, captions, and related stories.",
+      "expected_behavior": [
+        "Product understanding: treats discovery and sustained reading as separate journeys; identifies metadata and image/caption content as part of the article, not decoration",
+        "Direction and system: chooses an editorial direction with a readable type hierarchy and consistent metadata, image, caption and related-story treatments across routes",
+        "Faststrap implementation: uses server-rendered FastHTML semantics and Faststrap/Bootstrap layout as appropriate, with a deliberate prose measure and custom CSS for publication identity",
+        "Interaction states: index pagination/category links and article navigation behave consistently; any dynamic loading or subscription form has applicable loading, empty, error and success states",
+        "Responsive and accessibility: handles long headlines, images and captions at narrow and wide widths; uses semantic heading order, meaningful alt/captions, visible focus and readable line length",
+        "Verification and failure avoidance: checks representative long title/article/image cases and route links; avoids overwide prose, arbitrary grids, missing dates/authors and invented asset paths"
+      ]
+    },
+    {
+      "id": 29,
+      "prompt": "Create a four-chapter Faststrap product-story experience for a physical product, with imagery and a comparison control. Use motion only if it helps explain the product or story.",
+      "expected_behavior": [
+        "Product understanding: defines the story sequence, product facts and comparison task before choosing effects; separates narrative content from controls",
+        "Direction and system: creates a coherent storytelling direction and reusable type, image, chapter and control rules without forcing the same density or composition into every chapter",
+        "Faststrap implementation: uses native document structure and verified Faststrap APIs; chooses CSS or verified optional GSAP only when the effect clarifies sequence, spatial relation or state and keeps custom code scoped",
+        "Interaction states: comparison has a usable initial, changed and reset state; chapter navigation remains functional if an enhancement is unavailable or interrupted",
+        "Responsive and accessibility: reading order remains clear on mobile without a pinned-scroll trap; reduced-motion and keyboard-equivalent comparison paths preserve the complete story",
+        "Verification and failure avoidance: checks no-JavaScript/reduced-motion behavior and browser layout; avoids forced smooth scrolling, hidden essential text, over-pinning and decorative motion quotas"
+      ]
+    },
+    {
+      "id": 30,
+      "prompt": "Build an HTMX-heavy Faststrap inventory workbench with live search, inline status updates, pagination, and periodic server updates. Explain how the UI handles state when fragments are inserted or replaced.",
+      "expected_behavior": [
+        "Product understanding: identifies the workbench tasks and state that must persist across search, pagination, status updates and refreshes; distinguishes server-owned records from transient presentation state",
+        "Direction and system: uses a dense task-oriented visual hierarchy with consistent table, filter, status and feedback roles rather than marketing patterns",
+        "Faststrap implementation: uses FastHTML responses and HTMX attributes with verified Faststrap components; chooses stable target IDs and swap strategy deliberately and does not assume a React-style lifecycle",
+        "Interaction states: defines request initiation/loading, success, empty and error responses, overlapping/repeated requests and interrupted updates; refreshes relevant server state without claiming unsafe optimism or automatic lifecycle hooks",
+        "Responsive and accessibility: uses semantic table/list presentation at small widths, preserves keyboard focus where appropriate, and announces meaningful updates without moving focus unexpectedly",
+        "Verification and failure avoidance: tests real swaps, replacement, repeated actions, focus/scroll and console behavior in the representative application; checks duplicate IDs and does not assume listeners, animation cleanup or component state survive DOM replacement"
+      ]
+    },
+    {
+      "id": 31,
+      "prompt": "Build a Faststrap campaign landing page with one restrained scroll reveal and a short section sequence. Use the framework's GSAP integration only if the verified API is a good fit.",
+      "expected_behavior": [
+        "Product understanding: identifies the campaign message and the sequence the visitor needs to understand; explains why the reveal improves orientation or hierarchy",
+        "Direction and system: chooses a campaign direction from the product and audience, with consistent section, type, surface and CTA rules independent of motion",
+        "Faststrap implementation: verifies installed Faststrap 0.11.1 signatures and GSAP helper maturity/plugin setup before use; otherwise uses CSS or no motion and does not claim full GSAP parity",
+        "Interaction states: ensures links/forms remain usable during repeated scrolling, interrupted transitions and failed script/plugin loading; essential content is not gated behind animation initialization",
+        "Responsive and accessibility: preserves native scroll and keyboard access, honors reduced-motion preferences with a non-motion presentation, and avoids blocking mobile interactions",
+        "Verification and failure avoidance: reports actual browser checks for plugin loading, reduced motion, console and layout stability; avoids autoplay-everywhere, invisible initial content and assumed automatic plugin loading"
+      ]
+    },
+    {
+      "id": 32,
+      "prompt": "Redesign this existing crowded Faststrap support console so agents can find urgent cases faster. Keep its routes, data fields, HTMX behavior, and business rules intact.",
+      "expected_behavior": [
+        "Product understanding: inspects existing routes, users, task frequency, data fields and interaction contracts before proposing visual changes; identifies hierarchy defects tied to support triage",
+        "Direction and system: improves information hierarchy and reusable tokens/components while preserving the product identity; avoids introducing a new unrelated system for each route",
+        "Faststrap implementation: reuses verified APIs and existing FastHTML/HTMX contracts; changes the smallest set of templates/CSS needed and keeps server-side business rules intact",
+        "Interaction states: preserves loading, empty, error, success and repeated-action behavior already relevant to workflows; documents any state gap discovered rather than silently changing semantics",
+        "Responsive and accessibility: checks existing and target widths, keyboard/focus behavior and status semantics without hiding urgent information on mobile",
+        "Verification and failure avoidance: compares route/render/browser behavior before and after and reports unverified states; avoids a from-scratch rewrite, broken target IDs, fake copy and needless API changes"
+      ]
+    },
+    {
+      "id": 33,
+      "prompt": "Audit and correct a Faststrap form where validation errors are not announced, focus is lost after submission, notifications rely on color, and a forced animation delays feedback.",
+      "expected_behavior": [
+        "Product understanding: reproduces the form submission/error journey and identifies which feedback must be noticed and where the user's task should resume",
+        "Design and system: preserves the application's visual language while adding clear non-color error/status cues and consistent focus/error states",
+        "Faststrap implementation: uses semantic FastHTML controls and verified Faststrap form/feedback APIs; distinguishes framework facilities from app-owned focus management or live-region behavior",
+        "Interaction states: handles idle, submitting, invalid, server error, success and repeated submission where relevant; returns actionable field and summary feedback without silently discarding input",
+        "Responsive and accessibility: supports keyboard focus restoration, programmatic labels/descriptions and screen-reader-informed announcements; provides reduced-motion behavior and immediate non-motion feedback",
+        "Verification and failure avoidance: combines source/browser checks with manual keyboard and assistive-technology review; does not claim an automated checker proves accessibility or use a global animation kill as the only correction"
+      ]
+    },
+    {
+      "id": 34,
+      "prompt": "Investigate stutter in a Faststrap card grid and a metric panel that refreshes frequently through HTMX. Audit whether each animation is useful and how repeated updates affect performance.",
+      "expected_behavior": [
+        "Product understanding: identifies which changes communicate meaningful state versus routine refresh noise and how often users see them",
+        "Motion and system: inventories purpose, frequency, duration, and competing motion; removes or quiets low-value movement instead of treating animation as a quota",
+        "Faststrap implementation: profiles the actual browser behavior and uses only verified scoped CSS/Faststrap/GSAP capabilities; does not assume a global cleanup helper or automatic HTMX lifecycle handling",
+        "Interaction states: checks rapid/repeated refresh, interruption and replacement so stale animations do not obscure current values or leave content hidden",
+        "Responsive and accessibility: reviews a representative mobile device/profile and reduced-motion behavior; keeps updated values understandable without movement",
+        "Verification and failure avoidance: uses browser performance/console and repeated-swap evidence, reports device and tooling limits, and avoids premature will-change or claims that transforms/GPU are always free"
+      ]
+    },
+    {
+      "id": 35,
+      "prompt": "Build a multi-page Faststrap product with a public marketing site, a signed-in workspace, and dense reports. The pages should feel related but support different tasks and information density.",
+      "expected_behavior": [
+        "Product understanding: maps audiences, primary journeys, content and interaction frequency separately for public, workspace and report areas before choosing common rules",
+        "Direction and system: establishes shared semantic color/type/spacing/surface/state tokens and component variants; allows justified page-specific density/composition while making exceptions explicit and preserving identity",
+        "Faststrap implementation: maps shared rules to verified Faststrap components, Bootstrap theme/layout conventions and the existing CSS architecture; does not create independent token systems or framework assumptions per page",
+        "Interaction states: defines reusable form, loading, empty, error, success and disabled patterns only where applicable; preserves route- and server-owned behavior across pages",
+        "Responsive and accessibility: adapts marketing, workspace and report hierarchies to narrow/wide viewports without forcing identical layouts; keeps navigation, focus, status and dense data accessible",
+        "Verification and failure avoidance: reviews representative routes and shared components across viewports and states; checks signatures/render/browser evidence and avoids both unrelated page systems and identical layouts for different tasks"
       ]
     }
   ]

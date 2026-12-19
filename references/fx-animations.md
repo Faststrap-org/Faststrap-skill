@@ -2,6 +2,8 @@
 
 Zero-JS CSS animations and effects via the `Fx` helper class. All effects are pure CSS — no JavaScript required.
 
+For choosing whether motion is useful, choreography, dynamic-content review, and reduced-motion alternatives, see [`motion-engineering.md`](motion-engineering.md). This reference documents the available CSS/Fx classes and their implementation requirements.
+
 ---
 
 ## Usage

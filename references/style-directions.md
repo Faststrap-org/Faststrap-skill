@@ -1,6 +1,6 @@
 # Style directions
 
-Pick one direction per app from the audience and tone, state it in one line before building ("Direction: Enterprise Calm"), and use its tokens consistently. Do not default to dark glass. Mix nothing: one direction, one accent color, one type pairing.
+Choose a direction from the audience, task, content, and usage context; state it briefly for a new or substantially redesigned interface ("Direction: Enterprise Calm"). These six directions are starting points, not fixed templates, and a product may use different page compositions for distinct tasks. Keep shared semantic tokens and component behavior coherent across those surfaces. See `design-system-workflow.md`. Do not default to dark glass or add a second accent/type system without a clear product reason.
 
 | Audience and tone | Direction |
 | --- | --- |
@@ -15,13 +15,15 @@ Pick one direction per app from the audience and tone, state it in one line befo
 
 1. Palette: `add_bootstrap(app, theme=create_theme(primary=..., secondary=..., success=..., danger=..., warning=..., info=...), mode="light"|"dark"|"auto")`. Buttons, badges and links follow `--bs-primary`.
 2. Font: `add_bootstrap(..., font_family="Inter", font_weights=[400, 600])` (loads from Google Fonts, so it needs internet; always keep a system fallback) or `create_theme(..., **{"body-font-family": "Georgia, serif"})`.
-3. Shape and surfaces: `create_theme(**extra)` always prefixes `--bs-`, so `fs-radius` would become `--bs-fs-radius` (wrong). Set Faststrap's own tokens (`--fs-radius`, `--fs-radius-lg`, `--fs-surface-*`) and body colors in your own `assets/css/tokens.css`, linked after Bootstrap:
+3. Shape and surfaces: in Faststrap 0.11.1, recognized `fs_*` keys (including `radius`, `radius_lg`, and `surface_*`) map to `--fs-*`; other extra keys map to `--bs-*`. For app-only values, define semantic variables in the existing CSS partials and link the application stylesheet after Faststrap. Do not assume an arbitrary token name is a recognized framework token:
 
 ```css
 :root { --fs-radius: .5rem; --fs-radius-lg: .75rem; }
 ```
 
 Verify text/background contrast (4.5:1 for text, 3:1 for UI) in both modes if `mode="auto"`.
+
+Use the theme for standard palette values and verified framework tokens. Keep application-owned typography, spacing, page surfaces, and component-specific values in named CSS variables, grouped according to `css-architecture.md`. This keeps global product rules separate from justified page-level composition or density choices.
 
 ---
 
@@ -98,6 +100,7 @@ h1, h2, h3 { letter-spacing: -.01em; text-wrap: balance; }
 
 ## Choosing, then committing
 
-1. Name the direction and the one memorable move (for example "thin rules and an oversized serif headline").
-2. Set tokens once (theme call + `tokens.css`), then build with components and utilities. If you find yourself writing ad-hoc colors in components, the tokens are incomplete.
-3. Make one deliberate departure from the default Bootstrap look (type, shape, color or layout rhythm), not five.
+1. Relate the direction to the user and task; name one or two defining choices (for example "thin rules and an oversized serif headline" for a reading-led portfolio).
+2. Set shared semantic tokens once (theme call plus app CSS), then compose pages with Faststrap components and Bootstrap utilities. If the same visual value repeats in Python markup, move it into a token or class.
+3. Allow a route to vary composition, density, or surface when its task differs. Keep shared action/status meanings and common interaction states stable; scope and explain exceptions rather than forcing every page into one template.
+4. Make deliberate visual choices that support the product. A departure from Bootstrap defaults is useful when it improves hierarchy or identity, not as a quota.

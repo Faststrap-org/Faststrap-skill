@@ -1,83 +1,56 @@
-# Faststrap API baseline and source of truth
+# Faststrap API Baseline and Source of Truth
 
-This skill's checked API baseline is **Faststrap 0.10.2+** (starting from release tag `v0.10.2` through current `main`).
-The baseline is deliberately versioned: an installed project may use an older or newer release.
-Always inspect the project's installed package before using APIs introduced after its pinned version.
+The current stable skill target is Faststrap `0.11.1`. Check each application's installed version and import path before using APIs; projects can pin older releases.
 
-## Verified release metadata
+| Lane | Version | Source | Use |
+|---|---|---|---|
+| Current stable | `0.11.1` | tag `v0.11.1`, commit `b95ecf2cf22578e1ad9f02f761de25520ffb6a90`; PyPI wheel SHA-256 `b2ac3591c4a78882363e512ce26c67cc36be0cc7a5d5e1735a43f166e2870fdf` | Current released API. |
+| Compatibility reference | `0.10.3` | tag `v0.10.3`, commit `d34854c2129452cba61a77ceb7e811dbd7ba04ab`; locally built wheel SHA-256 `1339be359bb809a92efc7f9acb050339fb5cff51532823098348775dbba590ed` | Historical compatibility baseline only. |
 
-- Faststrap release: `0.10.1` (PyPI release dated 2026-10-20).
-- Python requirement: `>=3.10`.
-- FastHTML dependency in the release `pyproject.toml`: `python-fasthtml>=0.14.13`.
-- The source tag's `pyproject.toml` is the authority for package metadata and dependencies.
-- PyPI release provenance identifies the Faststrap repository and release commit `2a9c58aca56a088151fc6bcf347f0685dc27aa87`.
+The current signature inventory was generated from the published PyPI wheel and imported from an isolated extraction path: [`component-api.md`](component-api.md). The older signature inventory remains at [`component-api-stable-0.10.3.md`](component-api-stable-0.10.3.md). Faststrap `0.11.0a1` is a historical prerelease; it is no longer the current skill target.
 
 ## Source links
 
-- [Faststrap v0.10.1 source tag](https://github.com/Faststrap-org/Faststrap/tree/v0.10.1)
-- [v0.10.1 pyproject.toml](https://github.com/Faststrap-org/Faststrap/blob/v0.10.1/pyproject.toml)
-- [Public exports](https://github.com/Faststrap-org/Faststrap/blob/v0.10.1/src/faststrap/__init__.py)
-- [Auth layout](https://github.com/Faststrap-org/Faststrap/blob/v0.10.1/src/faststrap/layouts/auth.py)
-- [Dashboard layout](https://github.com/Faststrap-org/Faststrap/blob/v0.10.1/src/faststrap/layouts/dashboard.py)
-- [Landing layout](https://github.com/Faststrap-org/Faststrap/blob/v0.10.1/src/faststrap/layouts/landing.py)
-- [Form compatibility wrapper and FormBuilder](https://github.com/Faststrap-org/Faststrap/blob/v0.10.1/src/faststrap/components/forms/form.py)
-- [Grid implementation](https://github.com/Faststrap-org/Faststrap/blob/v0.10.1/src/faststrap/components/layout/grid.py)
-- [Flex primitives](https://github.com/Faststrap-org/Faststrap/blob/v0.10.1/src/faststrap/components/layout/primitives.py)
-- [Input implementation](https://github.com/Faststrap-org/Faststrap/blob/v0.10.1/src/faststrap/components/forms/input.py)
-- [FormGroup implementation](https://github.com/Faststrap-org/Faststrap/blob/v0.10.1/src/faststrap/components/forms/formgroup.py)
-- [Form validation helpers](https://github.com/Faststrap-org/Faststrap/blob/v0.10.1/src/faststrap/components/forms/errors.py)
-- [DataTable implementation](https://github.com/Faststrap-org/Faststrap/blob/v0.10.1/src/faststrap/components/display/data_table.py)
-- [Toast implementation](https://github.com/Faststrap-org/Faststrap/blob/v0.10.1/src/faststrap/components/feedback/toast.py)
-- [ConfirmDialog implementation](https://github.com/Faststrap-org/Faststrap/blob/v0.10.1/src/faststrap/components/feedback/confirm.py)
-- [Asset manager](https://github.com/Faststrap-org/Faststrap/blob/v0.10.1/src/faststrap/core/assets.py)
-- [Chart.js integration](https://github.com/Faststrap-org/Faststrap/blob/v0.10.1/src/faststrap/integrations/chartjs.py)
-- [HTMX presets](https://github.com/Faststrap-org/Faststrap/tree/v0.10.1/src/faststrap/presets)
+- [Faststrap v0.11.1 source tag](https://github.com/Faststrap-org/Faststrap/tree/v0.11.1)
+- [v0.11.1 public exports](https://github.com/Faststrap-org/Faststrap/blob/v0.11.1/src/faststrap/__init__.py)
+- [v0.11.1 changelog](https://github.com/Faststrap-org/Faststrap/blob/v0.11.1/CHANGELOG.md)
+- [v0.11.1 Motion guide](https://github.com/Faststrap-org/Faststrap/blob/v0.11.1/docs/integrations/gsap.md)
+- [v0.11.1 Motion plugin matrix](https://github.com/Faststrap-org/Faststrap/blob/v0.11.1/docs/integrations/gsap/plugins.md)
+- [v0.11.1 mobile query/table implementation](https://github.com/Faststrap-org/Faststrap/blob/v0.11.1/src/faststrap/components/display/data_table.py)
+- [v0.11.1 stability guide](https://github.com/Faststrap-org/Faststrap/blob/v0.11.1/docs/guides/stability.md)
 
-## Verified API facts used by this skill
+## Installed-version and stability checks
 
-### Grid
+```powershell
+python -m pip show faststrap
+python -c "import faststrap; print(faststrap.__version__); print(faststrap.__file__)"
+```
 
-- `Row` accepts `cols`, `cols_sm`, `cols_md`, `cols_lg`, `cols_xl`, `cols_xxl` for equal-width row columns.
-- `Col` accepts `span`, `sm`, `md`, `lg`, `xl`, `xxl`, and responsive offsets.
-- Neither `Row` nor `Col` declares a `g` gutter parameter. Use Bootstrap gutter classes, e.g. `Row(..., cls="g-3")`.
+For registered components, inspect `__faststrap_stability__`; do not assign a single maturity level to a whole feature area. In the `0.11.1` wheel, the mobile component group remains `beta`; `DataTableState` and `datatable_from_query` are exported helpers without a component stability marker. Modern toast, offline, and mobile components are beta as well. Motion helpers have varying maturity; consult their marker/source and the dedicated guide before selecting long-lived dependencies.
 
-### Flex primitives
+## API facts
 
-- `Stack(*children, gap=..., align=..., justify=..., **kwargs)` always renders a vertical flex stack.
-- `Cluster(*children, gap=..., align=..., justify=..., wrap=..., **kwargs)` renders a horizontal wrapping cluster.
-- `Center(*children, min_height=..., max_width=..., text_center=..., **kwargs)` uses `text_center`, not `text`.
-- In 0.10.1, `Stack`, `Cluster`, and `Center` are marked beta in source stability metadata. `DashboardLayout`, `LandingLayout`, and `SSETarget` are also marked beta. Check stability before treating them as long-term public contracts.
+- Faststrap requires Python `>=3.10`; the audited package metadata requires `python-fasthtml>=0.14.13`.
+- `Row` defines responsive equal-width column parameters; `Col` defines span and offset parameters. Neither declares a `g` gutter argument; use Bootstrap gutter classes such as `cls="g-3"`.
+- `Stack` is vertical; `Cluster` is horizontal and wraps according to its parameters. `Input` uses `input_type=`; `FormGroup` takes the input first and its label through `label=`.
+- `DataTableState.from_params()` only restricts `sort` when the caller supplies `allowed_sort`; allow-list sort fields in server-owned code. It does not implement authorization or database policy.
+- `datatable_from_query()` supports the query shapes stated in source: SQLAlchemy 1.x/SQLModel `Query` and SQLAlchemy 2.x `Select` with a session. SQLAlchemy is lazily imported, not a Faststrap core dependency.
+- `MobileFilterSheet` composes a trigger and `Sheet`. If `add_bootstrap(..., components=[...])` receives an explicit JS-detection list, include `Sheet` or otherwise load Bootstrap JS.
+- `add_bootstrap(..., components=...)` takes component callables for JS detection, not asset paths. `mount_assets(app, directory, url_path="/assets")` mounts application-owned files.
+- `OfflineBanner`, queue/status badges, and `PendingChangesList` are UI primitives; they do not provide a persistence-backed offline mutation queue or conflict resolution system.
+- `faststrap.agents` builds/export schemas and route manifests. It does not provide authorization, consent, confirmation enforcement, or a general autonomous-agent runtime; secure every route as ordinary application API.
+- GSAP Motion is a Faststrap integration layer over GSAP 3.15.1, not full upstream API parity. See [`gsap-motion.md`](gsap-motion.md).
 
-### Forms
+## Regeneration
 
-- `Input(name, input_type=..., ...)`: `name` is the first argument; `input_type` is the explicit Faststrap parameter. A raw HTML `type=` passed through `**kwargs` may also be forwarded to the underlying input, but use `input_type=` for a clear, documented Faststrap call.
-- `FormGroup(input_element, label=None, ...)`: the first argument is the input element; supply the label as `label="..."`.
-- `LiveValidationField(input_element, validate_url, ...)` already returns a `FormGroup`; do not wrap it in another `FormGroup` unless nested grouping is intentional.
-- `FormGroupFromErrors(input_element, field, errors=None, **kwargs)` takes the input first, then field name.
-- Faststrap exports `Form` as a compatibility wrapper whose `__new__` delegates to FastHTML's native `<form>` element. `FormBuilder.from_pydantic()` is the preferred API for generating forms from Pydantic models.
+Refresh release tags and PyPI metadata, obtain the exact wheel, verify its SHA-256, install/extract it in an isolated target, then generate:
 
-### DataTable and feedback
+```powershell
+python scripts/dump_signatures.py `
+  --source-tag v0.11.1 `
+  --source-commit b95ecf2cf22578e1ad9f02f761de25520ffb6a90 `
+  --artifact faststrap-0.11.1-py3-none-any.whl `
+  --artifact-sha256 b2ac3591c4a78882363e512ce26c67cc36be0cc7a5d5e1735a43f166e2870fdf > references/component-api.md
+```
 
-- `DataTable(data, ..., pagination=False, page=1, per_page=25, total_rows=None, endpoint=None, table_id=None, mobile_mode="scroll", ...)`; there is no `df=` or `page_size=` parameter.
-- `Toast(..., autohide=..., delay=..., ...)` uses `delay` in milliseconds. `SimpleToast` is a separate no-JavaScript component with a `duration` parameter.
-- `ConfirmDialog(message, *, dialog_id=..., hx_confirm_method=..., hx_confirm_url=..., hx_target=..., hx_swap=..., ...)`; it has no `trigger` or `confirm_endpoint` parameter.
-
-### Assets and integrations
-
-- `add_bootstrap(app, ..., components: list[Any] | None = None, ...)` initializes Faststrap assets once. `components` is a list of Faststrap component callables for JS-requirement detection, **not** a list of asset paths.
-- `add_bootstrap` defaults to Faststrap's static mount at `/static` (unless configured otherwise).
-- `mount_assets(app, directory, url_path="/assets", ...)` mounts application-owned static files. The directory must exist. Do not reuse Faststrap's active static URL.
-- `ChartJS(chart_id, *, type="line", data=None, options=None, height=None, width=None, responsive=True, **kwargs)` belongs to `faststrap.integrations`; call `add_chartjs(app)` once to attach Chart.js assets.
-- `add_gsap(app, ...)` is a separate opt-in integration; core Faststrap does not require GSAP.
-- `AuthLayout`, `DashboardLayout`, and `LandingLayout` are exported from `faststrap`; the latter two are beta in this release. See `component-api.md` for their signatures.
-
-## Updating the baseline
-
-When Faststrap changes:
-
-1. Read the installed version with `python -m pip show faststrap` (or inspect `faststrap.__version__`).
-2. Run `python scripts/dump_signatures.py > references/component-api.md` in that environment.
-3. Run `python scripts/check_signatures.py` against the skill's Python examples and the target project.
-4. Review source for setup APIs and integrations; the component registry alone does not cover all exported helpers.
-5. Re-render representative examples and update this file's source tag/version.
-6. Never change the baseline label just because a newer version is mentioned in online docs.
+Package version metadata does not prove source commit identity. Keep the current artifact's version, import path, tag, commit and hash together. Run `scripts/selftest.py` and `scripts/check_signatures.py --strict-fences references assets`; a clean check applies only to its printed parser coverage.

@@ -58,7 +58,7 @@ async def sse_cluster_feed():
 
 ## 2. Interactive Charts with Chart.js
 
-Faststrap includes native integration with Chart.js via `add_chartjs` and the `ChartJS` component. Signature (0.10.1): `ChartJS(chart_id, *, type="line", data=None, options=None, height=None, width=None, responsive=True, **kwargs)`; `height`/`width` are ints (canvas pixels) and extra kwargs such as `style=` and `cls=` go to the wrapper `<div>`. Chart.js draws on a canvas, so colors inside `options` are literal values and do not follow Bootstrap's light/dark switch. Use mid-tone greys for grids, leave tick and legend colors at their defaults unless you have checked both themes in a browser, and use `references/integrations.md` for the full integration notes.
+Faststrap includes native integration with Chart.js via `add_chartjs` and the `ChartJS` component. Use the current signature in `component-api.md`; `height`/`width` are canvas pixels and extra kwargs such as `style=` and `cls=` go to the wrapper `<div>`. Chart.js draws on a canvas, so colors inside `options` are literal values and do not follow Bootstrap's light/dark switch. Use mid-tone greys for grids, leave tick and legend colors at their defaults unless you have checked both themes in a browser, and use `references/integrations.md` for the full integration notes.
 
 > The snippets in this file use theme-aware Bootstrap classes. If you adopt the Technical Dark direction, add `bg-dark text-white` deliberately in your own CSS or `cls`.
 

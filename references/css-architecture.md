@@ -7,6 +7,9 @@ The goal is to keep:
 - Bootstrap and Faststrap responsible for layout and component structure
 - local CSS responsible for brand identity, surface treatment, depth, and refinement
 - app styles organized enough that future edits do not collapse into one large `custom.css`
+- shared product tokens distinct from narrowly scoped page-specific composition
+
+For product discovery, token roles, and decisions about shared rules versus route exceptions, see `design-system-workflow.md`. This file defines where those decisions belong in CSS.
 
 ---
 
@@ -26,7 +29,7 @@ assets/
 Recommended responsibility split:
 
 - `_brand.css`
-  - theme tokens, brand colors, radius tokens, semantic colors
+  - app-owned semantic tokens, brand-specific values, and mappings to theme-aware Bootstrap roles
 - `_typography.css`
   - headings, body, labels, helper text, rhythm for text
 - `_layout.css`
@@ -44,38 +47,27 @@ Recommended responsibility split:
 
 ```css
 :root {
-  --brand-primary: #5b6cff;
-  --brand-secondary: #182033;
-  --brand-accent: #10b981;
-  --brand-danger: #ef4444;
+  /* Application tokens: name by role, not by a single component or page. */
+  --app-content-max: 72rem;
+  --app-panel-radius: 0.75rem;
 
-  --radius-sm: 0.5rem;
-  --radius-md: 0.75rem;
-  --radius-lg: 1rem;
-
-  --space-xs: 0.5rem;
-  --space-sm: 0.75rem;
-  --space-md: 1.5rem;
-  --space-lg: 2.25rem;
-  --space-xl: 3rem;
+  /* Use Bootstrap theme values for standard semantic roles. */
+  --app-action: var(--bs-primary);
+  --app-text: var(--bs-body-color);
+  --app-surface: var(--bs-body-bg);
+  --app-border: var(--bs-border-color);
 }
 
 [data-bs-theme="light"] {
-  --brand-shell: #f6f8fc;
-  --brand-surface: rgba(255, 255, 255, 0.82);
-  --brand-border: rgba(15, 23, 42, 0.08);
-  --brand-text: rgba(15, 23, 42, 0.94);
-  --brand-muted: rgba(15, 23, 42, 0.68);
+  --app-accent-soft: #eaf1ff;
 }
 
 [data-bs-theme="dark"] {
-  --brand-shell: #09111f;
-  --brand-surface: rgba(12, 20, 36, 0.72);
-  --brand-border: rgba(148, 163, 184, 0.16);
-  --brand-text: rgba(226, 232, 240, 0.94);
-  --brand-muted: rgba(203, 213, 225, 0.72);
+  --app-accent-soft: #172742;
 }
 ```
+
+Bootstrap/Faststrap owns standard semantic theme roles such as primary, body, border, and status colors. In Faststrap 0.11.1, `create_theme` recognizes a defined set of `fs_*` theme keys (for example `radius_lg` and `surface_bg_dark`) and maps them to `--fs-*`; other extra keys map to `--bs-*`. For project-specific tokens such as `--app-content-max`, define them in app CSS. Check `style-directions.md` and the installed version before relying on a framework token.
 
 ---
 
@@ -98,7 +90,7 @@ Recommended responsibility split:
 .app-body-copy {
   font-size: 0.95rem;
   line-height: 1.65;
-  color: var(--brand-muted);
+  color: var(--bs-secondary-color);
 }
 
 .app-label {
@@ -106,7 +98,7 @@ Recommended responsibility split:
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--brand-muted);
+  color: var(--bs-secondary-color);
 }
 ```
 
@@ -117,8 +109,8 @@ Recommended responsibility split:
 ```css
 body {
   background: radial-gradient(circle at top, rgba(91, 108, 255, 0.12), transparent 38%),
-    var(--brand-shell);
-  color: var(--brand-text);
+    var(--bs-body-bg);
+  color: var(--bs-body-color);
 }
 
 .app-shell {
@@ -144,48 +136,48 @@ body {
 
 ```css
 .app-card {
-  background: var(--brand-surface);
-  border: 1px solid var(--brand-border);
-  border-radius: var(--radius-md);
-  box-shadow: 0 12px 40px rgba(15, 23, 42, 0.12);
-  backdrop-filter: blur(12px);
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-panel-radius);
+  box-shadow: var(--fs-surface-shadow, none);
 }
 
 .app-stat-card {
   padding: 1.25rem;
-  border-left: 4px solid var(--brand-primary);
+  border-left: 4px solid var(--app-action);
 }
 
 .app-shell-panel {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), transparent),
-    var(--brand-surface);
-  border: 1px solid var(--brand-border);
-  border-radius: var(--radius-lg);
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-panel-radius);
 }
 ```
+
+These are structural examples, not a required visual style. Add translucency, gradients, blur, or stronger shadows only when the chosen direction needs them and contrast remains sound.
 
 ---
 
 ## Example: `_interactions.css`
 
 ```css
-.btn-primary {
-  background: linear-gradient(135deg, var(--brand-primary), #4655d4);
-  border-color: transparent;
-  box-shadow: 0 10px 24px rgba(91, 108, 255, 0.28);
+.app-action-button {
+  /* Apply this only when the product needs a custom primary-button treatment. */
+  background: var(--app-action);
+  border-color: var(--app-action);
   transition:
     transform 0.2s ease,
     box-shadow 0.2s ease;
 }
 
-.btn-primary:hover {
+.app-action-button:hover {
   transform: translateY(-1px);
-  box-shadow: 0 14px 30px rgba(91, 108, 255, 0.34);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--app-action) 24%, transparent);
 }
 
-.btn-outline-secondary {
-  border-color: var(--brand-border);
-  color: var(--brand-text);
+.app-secondary-action {
+  border-color: var(--app-border);
+  color: var(--app-text);
 }
 ```
 
@@ -238,6 +230,10 @@ Keep project CSS mounted after Faststrap so local brand polish can override defa
 - Use Bootstrap and Faststrap for grid, spacing utilities, containers, and structural responsiveness first.
 - Put repeated visual decisions into CSS classes, not inline `style=...` fragments.
 - Treat mobile as the base layout. Use CSS for polish, not to replace Bootstrap's responsive structure.
+- Define global semantic tokens once and consume them across routes. Use a page class or a component class for a justified local variation; avoid redefining global theme roles to solve a single-page issue.
+- Prefer Bootstrap variables such as `--bs-primary`, `--bs-body-bg`, `--bs-body-color`, `--bs-border-color`, and `--bs-secondary-color` for adaptive foundation roles. Test custom overrides in every supported theme.
+- Keep page composition differences in layout classes, not duplicated token sets. For example, a marketing page may be spacious while a report is dense, with the same action, status, and focus language.
+- Put responsive decisions close to the relevant semantic layout rule, and verify that CSS does not hide content or cover a primary action at narrow widths.
 - Keep app-level classes semantic and stable:
   - `.app-shell`
   - `.app-section`

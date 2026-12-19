@@ -40,7 +40,7 @@ For data science and ML interfaces the visual quality is mostly honesty and legi
 | Zero dependencies | Inline SVG as in `assets/examples/ml_dashboard.py` (`roc_svg`) |
 | Heatmap/confusion matrix | HTML `<table>` with `background: rgba(var(--bs-primary-rgb), alpha)` per cell (theme-aware) |
 
-Planned-but-unshipped components (`LiveChart`, `ROCCurve`, `ConfusionMatrix`, ...) do not exist in 0.10.1. Compose them from the above.
+`LiveChart` and `ROCCurve` are not present in the verified Faststrap 0.11.1 registry; compose those views from existing primitives. `ConfusionMatrix` and `LogViewer` are shipped components (added in 0.10.3); use the current `component-api.md` signature inventory.
 
 ## Numbers and units
 

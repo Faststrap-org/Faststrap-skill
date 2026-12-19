@@ -1,16 +1,36 @@
 # Responsive Layout Patterns
 
-Use this reference whenever a Faststrap page needs cards, grids, sidebars, or any responsive structure. Faststrap + Bootstrap already solve responsive layout; do not write custom CSS media queries for structure.
+Use this reference whenever a Faststrap page needs cards, grids, sidebars, or responsive structure. Prefer Faststrap's verified `Row`/`Col` APIs and Bootstrap utilities for standard grids, spacing, and visibility. Choose breakpoints from the content and interaction; examples below are options, not a universal breakpoint prescription. Scoped CSS media queries remain appropriate when a custom composition cannot be expressed clearly with Bootstrap utilities.
 
 ---
 
 ## Core Rules
 
-1. **Mobile-first**: Design the single-column layout first, then add `md=`, `lg=`, `xl=` on `Col` (or `cols_md=`, `cols_lg=` on `Row`) as the screen grows.
-2. **Never custom CSS for grid structure**: Use `Row` + `Col` with responsive `cols_*` parameters.
-3. **Never custom CSS for show/hide**: Use Bootstrap display utilities (`d-none`, `d-md-block`, `d-lg-none`).
-4. **Never custom CSS for spacing**: Use responsive spacing utilities (`p-2 p-lg-4`, `mb-3 mb-md-4`).
+1. **Content first**: establish reading order, task priority, and necessary information; then choose where the layout changes.
+2. **Use framework structure where it fits**: `Row` + `Col`, Bootstrap display utilities, and responsive spacing utilities cover common cases. Use scoped custom CSS only for a real design need that these do not express well.
+3. **Choose breakpoints from content**: use `md`, `lg`, `xl`, or other verified options when a layout needs to change, rather than applying the same grid transitions to every page.
+4. **Check semantics when hiding**: a display utility only changes presentation. Do not hide required actions or information from one device, and ensure duplicated variants have unique IDs and a coherent keyboard path.
 5. **Know which component owns which parameter.** `Row` takes `cols`/`cols_sm`/`cols_md`/`cols_lg` (equal-width grids via `row-cols-*`). `Col` takes `span`/`sm`/`md`/`lg`/`xl`/`offset*`. `Col(cols=...)` does not exist: it renders a stray `cols` attribute and the column ignores it. Gutters are `cls="g-3"` on `Row`; `Row(g=3)` is also a stray attribute.
+
+## Content behavior across widths
+
+- Re-evaluate hierarchy at each width: keep the primary task and action easy to find; move secondary controls into a menu or filter surface only when their availability remains clear.
+- Forms should keep labels, help, and validation messages adjacent to their fields. Test long errors, preserved values, keyboard order, and submit controls near the viewport edge.
+- For dense data, choose an intentional mobile representation: horizontal table scrolling, a card/list view, a smaller field set with a detail path, or another task-appropriate pattern. `DataTable(mobile_mode=...)` and collection APIs are versioned Faststrap options; see `mobile-data-patterns.md` for their limits. Do not silently discard meaningful columns.
+- Sticky navigation and action bars must leave content room. For Faststrap `MobileAppShell`, `SafeArea`, and `StickyActionBar` signatures and safe-area behavior, use `mobile-data-patterns.md`; avoid double safe-area padding and reserve space so the last result or field is not covered.
+- Give images, video, and other media intrinsic `width`/`height` or an appropriate aspect-ratio container so the browser can reserve space. Use placeholders with dimensions close to the loaded content when a request is pending.
+- For HTMX insertion or expansion, consider whether the new content pushes the user's current target away, changes scroll position, or replaces the focused node. Keep a stable region where helpful, then verify the chosen swap and focus behavior in the browser.
+
+### Diagnose visible movement
+
+Do not treat all movement as the same defect:
+
+- **Layout shift:** content is reflowed because dimensions, fonts, or surrounding layout changed. Reserve media space and avoid late size changes where practical.
+- **Transform/animation:** an element moves visually without necessarily changing document flow; it can still cover content, move under focus, or cause discomfort.
+- **Intentional expansion:** a disclosure, validation message, or result list grows by design. Make the cause clear and avoid surprising focus/scroll jumps.
+- **Asynchronous insertion:** a server response adds or replaces content. Select loading placeholders and swap targets that reduce disruptive displacement; do not conceal the updated content merely to keep the page still.
+
+Review the interaction at realistic content lengths and slower response conditions. A generic overflow check or layout-shift metric does not determine whether movement is expected or disruptive.
 
 ---
 
@@ -323,7 +343,7 @@ Card("Plain", cls="shadow-none")  # Per-instance utility override
 
 | Mistake | Fix |
 | --- | --- |
-| Custom `@media` CSS for grid | Use `Row` + `Col(md=..., lg=...)` |
+| Repeated custom rules for a standard grid | Prefer `Row` + `Col(md=..., lg=...)`; use scoped media queries only for a composition needs the framework utilities cannot express |
 | Writing `style="width: 50%"` for columns | Use `Col(..., md=6)` |
 | Forgetting the mobile column width | Use `span=12` (or `Row(cols=1)`) as the mobile base |
 | Using `d-none` without responsive variant | Use `d-none d-md-block`, not just `d-none` |
@@ -339,7 +359,7 @@ Before finishing a page with cards or grids:
 
 - [ ] Mobile layout is explicitly designed (not just desktop collapsed)
 - [ ] `Row` + `Col` uses responsive `cols_*` parameters
-- [ ] No custom CSS media queries for layout structure
+- [ ] Standard grids and spacing use framework utilities where they fit; custom responsive rules are scoped and justified
 - [ ] Bootstrap display utilities (`d-none`, `d-md-block`) used for show/hide
 - [ ] Bootstrap spacing utilities used for responsive padding/margin
 - [ ] Cards in a row have equal height (`h-100` or `Card` with consistent content)

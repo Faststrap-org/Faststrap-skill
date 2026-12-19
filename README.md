@@ -1,8 +1,20 @@
 # Faststrap App Builder (`faststrap-app-builder`)
 
-An agent skill (`SKILL.md` + 31 focused references + automated verification scripts + starter templates) for building, redesigning, and shipping **FastHTML + Faststrap + HTMX** web applications—from single-file data experiments to layered production platforms with FastAPI backends.
+An Agent Skills package for building, redesigning, and verifying **FastHTML + Faststrap + HTMX** applications, from small experiments to layered production platforms.
 
-Works with **Claude (Claude Code / Claude AI)**, **Grok AI**, **Antigravity**, **Codex**, **Cursor**, **Gemini CLI**, and any agent that supports the `SKILL.md` specification.
+The skill follows the portable `SKILL.md` convention and uses relative Markdown references. Client discovery, upload flows, and runtime behavior vary; the client-specific examples below are installation guidance, not a claim that every named client has been tested.
+
+## Design engineering workflow
+
+The skill combines three layers:
+
+| Layer | What it guides | Main entry points |
+| --- | --- | --- |
+| Design intelligence | Understand users and tasks, choose a suitable direction, and establish reusable visual rules | `SKILL.md`, `references/design-system-workflow.md`, `references/design-principles.md` |
+| Motion and interaction intelligence | Decide whether motion helps; design states and transitions; account for HTMX updates, accessibility, and performance | `references/motion-engineering.md`, `references/htmx-recipes.md`, `references/ux-feedback.md` |
+| Faststrap implementation intelligence | Translate decisions into verified FastHTML/Faststrap APIs, Bootstrap structure, custom CSS, and server-driven HTMX behavior | `references/component-api.md`, `references/api-pitfalls.md`, `references/css-architecture.md` |
+
+For a new or substantially redesigned interface, follow the product-to-design-system workflow. For a small change, reuse the existing system and inspect only affected states. Treat `SKILL.md` as the router; use `references/reference-index.md` when the needed guide is not obvious. The motion guide covers decisions and review, while `references/gsap-motion.md` and `references/fx-animations.md` describe implementation capabilities.
 
 ---
 
@@ -49,7 +61,7 @@ Instead of guessing whether generated Faststrap code is valid, the skill ships a
 
 ```bash
 # 1. Catch silent **kwargs typos, Row/Col mixups, and FormGroup arg order bugs
-python scripts/check_signatures.py app.py
+python scripts/check_signatures.py --expected-version 0.11.1 app.py  # replace with the app's pinned version when different
 
 # 2. Render every GET route and verify hx_target IDs and /assets links
 python scripts/smoke_render.py app:app
@@ -69,25 +81,28 @@ python scripts/dump_signatures.py
 
 `scripts/selftest.py` verifies that the checkers continue catching known API and deployment mistakes.
 
+For this skill's own Markdown and examples, run `python scripts/check_signatures.py --expected-version 0.11.1 --strict-fences references assets` from the skill repository root. Signature, render, browser, and deployment checks cover different evidence; none proves visual quality or complete accessibility. The browser checker requires Playwright and Chromium. See `references/testing-and-verification.md` for coverage and manual review boundaries.
+
 ---
 
 ## Repository Contents
 
 ```text
 faststrap-app-builder/
-├── SKILL.md                  # Decision framework, 12 hard rules, style routing & verify loop
-├── CHANGES.md                # Changelog and design notes
-├── references/               # 31 focused guides (APIs, pitfalls, ML, HTMX, CSS, architecture, deploy)
-├── scripts/                  # check_signatures, smoke_render, browser_check, check_deploy, build_css, selftest
-├── assets/                   # AGENTS.template.md + hybrid FastAPI & ML dashboard starter examples
-└── evals/                    # Skill evaluation scenarios (evals.json)
+├── SKILL.md                  # Compact Agent Skills entrypoint and task router
+├── CHANGES.md                # Changelog
+├── ATTRIBUTION.md            # Consulted sources, licenses, and adaptation boundaries
+├── references/               # Focused design, motion, API, HTMX, responsive, and production guides
+├── scripts/                  # Signature, render, browser, deployment, CSS, and self-check tools
+├── assets/                   # Agent template and starter examples
+└── evals/                    # Prompt/rubric cases and evaluation limitations
 ```
 
 ---
 
 ## Installation
 
-Clone this repository into your AI assistant's skills directory as `faststrap-app-builder` (or upload/attach the folder / `SKILL.md` in Claude or Grok AI):
+Install or copy the complete folder as `faststrap-app-builder` in a location recognized by your Agent Skills-compatible client. The examples below preserve the existing installation modes; check the client documentation for its current discovery path:
 
 ```bash
 # Claude Code (global)
@@ -100,9 +115,17 @@ git clone https://github.com/Faststrap-org/Faststrap-skill.git ~/.gemini/antigra
 git clone https://github.com/Faststrap-org/Faststrap-skill.git .agent/skills/faststrap-app-builder
 ```
 
-### Using with Claude AI / Grok AI
-- **Claude AI (Projects / Skills)**: Upload the `faststrap-app-builder` skill zip/folder in Claude Settings → Capabilities / Skills, or add `SKILL.md` + needed `references/` files to your Claude Project knowledge.
-- **Grok AI**: Upload or attach `SKILL.md` (and relevant `references/` guides for your task) to your Grok workspace/session instructions so Grok follows Faststrap's component signatures, project-tier structure, and verification rules.
+### File-upload or project-knowledge clients
+
+If a client supports uploading a skill folder or project knowledge, provide `SKILL.md` and the references needed for the task. Whether a client discovers references automatically or needs them attached explicitly depends on that client's features; this repository does not test those client flows.
+
+## Evaluation
+
+`evals/evals.json` contains 35 prompts with expected-behavior rubrics. This repository has no model runner or automatic grader, so JSON validation checks data integrity only. Use the procedure and scoring limitations in `evals/README.md` before comparing skill revisions; do not treat the presence of cases as evidence of improved output.
+
+## Attribution and project license
+
+See [`ATTRIBUTION.md`](ATTRIBUTION.md) for consulted references, license review, and provenance. This checkout has no root project `LICENSE`; public redistribution terms remain for the repository owner to decide.
 
 ---
 

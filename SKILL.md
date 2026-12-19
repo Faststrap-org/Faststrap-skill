@@ -18,21 +18,25 @@ mount_assets(app, "assets")       # app files live in ./assets and serve from /a
 
 `/static` is reserved for framework files. App CSS, images and uploads go under `assets/`.
 
-**API baseline: Faststrap 0.10.2+** (source tag `v0.10.2` / `main`; `python-fasthtml>=0.14.13`). Integrations shipped: Chart.js, GSAP, and Three.js (`faststrap.integrations.three`, `@experimental`). The 0.10+ line added mobile primitives (`MobileAppShell`, `SafeArea`, `MobileToolbar`, `StickyActionBar`, `ListView`, `CollectionView`, `DataTable(mobile_mode=...)`, `Chip`/`ChipGroup`, `Snackbar`, `SegmentedControl`, `MobileFilterSheet`, `TouchTarget`, `ResponsiveVisibility`), ML/Agent UI (`ConfusionMatrix`, `LogViewer`, `MessageThread`, `ToolCallCard`, `AgentTrace`, `ReasoningTimeline`, `EvalResultCard`), Offline PWA (`OfflineBanner`, `SyncQueueBadge`, `SyncStatusIndicator`, `PendingChangesList`), app-shell/doc helpers (`Sidebar`, `PdfViewer`, `ResourceList`, `CopyButton`, `DiffViewer`, `BulkActionBar`), and `faststrap.agents` (`@agent_action`, `mount_agent_manifest`). A project may pin an older version — confirm with `pip show faststrap` before using them. See `references/api-baseline.md`.
+**API baseline: Faststrap 0.11.1 stable** (tag `v0.11.1`; `python-fasthtml>=0.14.13`). Confirm the installed version and module path before using an API. 0.11.1 includes the mobile wave, data/query helpers, modern-toast improvements, offline/PWA UI primitives, agent schemas/manifests, and Faststrap Motion over GSAP 3.15.1. These areas have different maturity levels and ownership boundaries; route to their dedicated references instead of treating them as one stable feature set. `0.10.3` remains a historical compatibility baseline. See `references/api-baseline.md`.
+
+Work through three connected layers: product-led design and shared systems, interaction/motion decisions where useful, then implementation with version-verified Faststrap APIs and checks. Keep each layer proportional to the task; the references below are authorities for their specific subjects.
 
 ## Decision Framework (do this before writing code)
 
-Answer these questions first. State the answers briefly, then build.
+Scale the design work to the task. For a small change, reuse the current system and check affected states; for a new screen, briefly state the product need and design decisions; for a multi-page product, establish shared rules and justified page variations. Follow `references/design-system-workflow.md` when designing a new or substantially changed interface. Do not create a design brief for a trivial code fix.
 
-1. **Mode** — Data/ML/Internal, Consumer/SaaS, or Hybrid?
-2. **Density** — Calm dense (data tools) or spacious branded (consumer)?
-3. **First viewport contract** — What must the user see and be able to do above the fold?
-4. **Primary interaction model** — Filters + table, form wizard, SSE stream, CRUD list/detail, landing + CTA?
-5. **Asset strategy** — Zero custom CSS, token file only, or full branded `assets/css/` (partials `_brand/_typography/_layout/_surfaces/_interactions` once the app has more than a couple of routes)?
-6. **Backend mode** — Full-stack FastHTML, FastAPI + FastHTML in one process, or split deployments (UI calls the API)? See `references/deployment-and-backends.md`.
-7. **Host state model** — Stateless (Vercel/serverless) or stateful (VM/container)? When unknown, design stateless first. Sessions, jobs, uploads and caches follow from this answer.
+For a new interface, answer these questions briefly, then build:
 
-Only then open references and generate code.
+1. **Product** — Who uses it, what task matters, what content/data must remain clear, and how often is it used?
+2. **Direction and hierarchy** — Which visual direction fits the product, what should be noticed first, and what is the primary action?
+3. **System and states** — Which shared tokens/components already exist, what needs reuse, and which loading/empty/error/success states apply?
+4. **Responsive behavior** — What changes across phone, tablet, and desktop beyond simply shrinking the grid?
+5. **Mode and density** — Data/ML/Internal, Consumer/SaaS, or Hybrid; calm dense or spacious branded?
+6. **Interaction and assets** — Filters/table, form, SSE/HTMX, CRUD, landing/CTA; zero CSS, token overrides, or the existing CSS partial structure?
+7. **Backend and host** — Full-stack FastHTML, FastAPI + FastHTML in one process, or split deployments; stateless or stateful? See `references/deployment-and-backends.md`.
+
+Use only the references needed for the task, then implement and verify.
 
 ## Mode
 
@@ -57,7 +61,7 @@ Do **not** force marketing polish on data/ML users. Their quality comes from sca
 9. **Never invent local assets.** No `/assets/img/x.jpg` unless the file exists or you create it. Prefer CSS placeholders, inline SVG, or typography-led cards.
 10. **Theme-aware colors.** Prefer Bootstrap adaptive classes (`text-body`, `text-body-secondary`, `bg-body-tertiary`, `border`) so light and dark both work. Hard-coded `text-white` / `bg-dark` only inside a deliberately dark direction.
 11. **State lives outside the process by default.** Set `secret_key` from the environment (never rely on the generated `.sesskey` file), keep jobs, uploads and caches out of module globals and local disk, and mount a FastHTML UI inside FastAPI at `/` (last), never at a prefix. Run `scripts/check_deploy.py`. See `references/deployment-and-backends.md`.
-12. **Check the installed version.** Run `pip show faststrap` and, for any unfamiliar API, `python scripts/dump_signatures.py`. Do not assume a component exists because online docs mention it. Roadmap items not yet shipped (e.g. `LiveChart`, `ROCCurve`) must be composed (see ML archetypes), whereas `ConfusionMatrix` and `LogViewer` are shipped in `0.10.2+`.
+12. **Check the installed version.** Run `pip show faststrap` and, for any unfamiliar API, `python scripts/dump_signatures.py`. Do not assume a component exists because online docs mention it. Roadmap items not yet shipped (e.g. `LiveChart`, `ROCCurve`) must be composed (see ML archetypes), whereas `ConfusionMatrix` and `LogViewer` are shipped in `0.10.3+`.
 
 ## Style Direction
 
@@ -76,8 +80,10 @@ Directions may differ by surface inside one product (landing vs signed-in worksp
 
 | Task | Read |
 | --- | --- |
+| New interface, product-to-design-system decisions, shared multi-page rules | `references/design-system-workflow.md` |
 | Any signature question | `references/component-api.md`, `references/api-pitfalls.md` |
-| Visual quality, hierarchy, spacing, type, color, motion, a11y | `references/design-principles.md` |
+| Visual quality, hierarchy, spacing, type, color, accessibility | `references/design-principles.md`, `references/visual-design-rules.md` |
+| Motion decisions, choreography, interruption, performance, reduced motion | `references/motion-engineering.md` |
 | Choosing a look for consumer/SaaS | `references/style-directions.md` → `references/visual-patterns.md` + `references/css-architecture.md` |
 | Data/ML dashboards and tools | `references/ml-dashboard-archetypes.md`, `references/data-viz-and-tables.md`, `references/dense-dashboard-checklist.md`, `references/ml-jobs-and-uploads.md` |
 | Scientific integrity of metrics | `references/ml-scientific-integrity.md` |
@@ -88,7 +94,10 @@ Directions may differ by surface inside one product (landing vs signed-in worksp
 | Folder layout (layers: domain / application / infrastructure / presentation) and CSS partials | `references/project-structure.md`, `references/css-architecture.md` |
 | FastAPI backend, split vs embedded, Vercel/serverless vs stateful hosting | `references/deployment-and-backends.md`, `assets/examples/hybrid/main.py` |
 | Real users, auth, database, jobs, security, tests | `references/production-architecture.md` |
-| Chart.js / GSAP | `references/integrations.md` |
+| Chart.js / Three.js | `references/integrations.md` |
+| GSAP Motion APIs, runtime, plugins, maturity and lifecycle | `references/gsap-motion.md`, `references/component-api.md`; motion decisions in `references/motion-engineering.md` |
+| Toast dismissal and OOB feedback | `references/ux-feedback.md` |
+| Offline status/queued-change UI or agent discovery | `references/api-baseline.md`, `references/registry-and-discovery.md` |
 | FastHTML boundaries, errors | `references/fasthtml-integration.md`, `references/troubleshooting.md` |
 | Component discovery for agents | `references/registry-and-discovery.md` |
 
@@ -146,3 +155,5 @@ get_component("DataTable")          # inspect metadata including requires_js and
 ```
 
 See `references/registry-and-discovery.md`.
+
+For AI-facing route/form/table discovery, `faststrap.agents` provides metadata and schemas only; it does not authorize the underlying routes. Offline components provide status and queued-change presentation; the application owns durable queue storage, retries, idempotency, conflict handling, and service-worker policy.
