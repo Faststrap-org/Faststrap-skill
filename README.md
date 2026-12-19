@@ -102,17 +102,28 @@ faststrap-app-builder/
 
 ## Installation
 
-Install or copy the complete folder as `faststrap-app-builder` in a location recognized by your Agent Skills-compatible client. The examples below preserve the existing installation modes; check the client documentation for its current discovery path:
+Install or copy the complete folder as `faststrap-app-builder` in a location recognized by your agent. Codex and Antigravity support project-local `.agents/skills/` directories. Their global locations differ, and Antigravity IDE and CLI use different paths:
 
 ```bash
+# Codex (project-local)
+mkdir -p .agents/skills
+git clone https://github.com/Faststrap-org/Faststrap-skill.git .agents/skills/faststrap-app-builder
+
+# Codex (global)
+mkdir -p ~/.agents/skills
+git clone https://github.com/Faststrap-org/Faststrap-skill.git ~/.agents/skills/faststrap-app-builder
+
 # Claude Code (global)
+mkdir -p ~/.claude/skills
 git clone https://github.com/Faststrap-org/Faststrap-skill.git ~/.claude/skills/faststrap-app-builder
 
-# Antigravity (global)
-git clone https://github.com/Faststrap-org/Faststrap-skill.git ~/.gemini/antigravity/skills/faststrap-app-builder
+# Antigravity IDE (global; the legacy ~/.gemini/antigravity/skills path is also supported)
+mkdir -p ~/.gemini/config/skills
+git clone https://github.com/Faststrap-org/Faststrap-skill.git ~/.gemini/config/skills/faststrap-app-builder
 
-# Codex / Project-local (any SKILL.md-compatible agent)
-git clone https://github.com/Faststrap-org/Faststrap-skill.git .agent/skills/faststrap-app-builder
+# Antigravity CLI (global)
+mkdir -p ~/.gemini/antigravity-cli/skills
+git clone https://github.com/Faststrap-org/Faststrap-skill.git ~/.gemini/antigravity-cli/skills/faststrap-app-builder
 ```
 
 ### File-upload or project-knowledge clients

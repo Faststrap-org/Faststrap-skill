@@ -7,11 +7,14 @@ description: Build or redesign FastHTML apps with Faststrap (Bootstrap 5.3 compo
 
 Faststrap components are plain Python functions that return FastHTML elements. Use Faststrap for UI primitives, Bootstrap utilities for layout, HTMX for interaction, and custom CSS only where the app type earns it.
 
+Set `SECRET_KEY` in the environment before starting the app; do not hard-code a session secret or rely on FastHTML's local `.sesskey` fallback for deployment.
+
 ```python
+from os import environ
 from fasthtml.common import FastHTML, serve
 from faststrap import add_bootstrap, mount_assets
 
-app = FastHTML()
+app = FastHTML(secret_key=environ["SECRET_KEY"])
 add_bootstrap(app, mode="auto")   # once, at startup. Pass theme= to pick a palette.
 mount_assets(app, "assets")       # app files live in ./assets and serve from /assets
 ```
